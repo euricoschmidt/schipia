@@ -8,10 +8,10 @@ Conflicts: libschip-base
 Replaces: libschip-base
 Provides: libschipbase-abi-2, libschip-base (= 0.5.16), libschip-base-abi-2
 Filename: ./libschipbase_0.5.16_amd64.deb
-Size: 83268
-MD5sum: 2a80aa574c7413b60ce3a4dbf407389a
-SHA1: 8e7cbce214dfe33cada8ca5c36c0cf969f61c36a
-SHA256: 55055c405a8af9611a898cecb6fe8c8eb98eca59d327c375e5e71e055858aad4
+Size: 83316
+MD5sum: 4791bcf6527440dfc44960784b56ff28
+SHA1: b784cc60d842bc6b8457e48c7eb9a03b1e7498aa
+SHA256: 3b78c1d8191086bf3fa647e5ed8a8746e693237c8434d95f8126ea9f98c6728a
 Section: libs
 Priority: optional
 Description: Biblioteca compartilhada libschipbase do ambiente Schip
@@ -23,10 +23,10 @@ Maintainer: Eurico Schmidt <euricoalvesschmidt@gmail.com>
 Pre-Depends: python3
 Depends: libc6-dev, libschipbase (= 0.5.16), libssl-dev, zlib1g-dev
 Filename: ./libschipbase-dev_0.5.16_amd64.deb
-Size: 80900
-MD5sum: 6636a460d2d636810f1792dd93ac0603
-SHA1: 68e8c28a7897b3051dc468648eee1b03dacadeb7
-SHA256: 8b7d1a3d3d25f02e34fd992c93a5d6e49aafe9a2568924f04ed41e0b5fca7574
+Size: 80860
+MD5sum: 4cd381bef59d3754c06708c05b1438c0
+SHA1: 960c5fc363340a6f83dc4a8e11fa9053f9b26db6
+SHA256: 3d7928bdccf25ef66ac1e925aa9ca1d7f6483969c11c23da895136415a23e07b
 Section: libs
 Priority: optional
 Description: Headers e bibliotecas estaticas de libschipbase
@@ -42,10 +42,10 @@ Breaks: libschip (<< 0.5.15+schip1), libschiptree-dev (<< 1.0.0+schip1)
 Replaces: libschip (<< 0.5.15+schip1)
 Provides: libschiptree-abi-1, libschiptree1 (= 1.0.0)
 Filename: ./libschiptree_1.0.2_amd64.deb
-Size: 39128
-MD5sum: 9e579422dda8580c11c1207dd0a266cb
-SHA1: c7f69d177185159809850d17f76a5188a729bbf2
-SHA256: 79b4ceb76566e7f5b51bf20bce74c22bb974e442460024a2ec2fdec2e9f2ad85
+Size: 39132
+MD5sum: 4a8e60a01669381ad85b85c1e6603cb4
+SHA1: 5a99c488175817a10d0a7ffbf2135598a57ce477
+SHA256: efc63046118e2faaaf238293570c1c0ab83fe043d20ce6986da60140cec14fa3
 Section: libs
 Priority: optional
 Description: Biblioteca compartilhada libschiptree do ambiente Schip
@@ -57,26 +57,26 @@ Maintainer: Eurico Schmidt <euricoalvesschmidt@gmail.com>
 Pre-Depends: python3
 Depends: libc6-dev, libschiptree (= 1.0.2)
 Filename: ./libschiptree-dev_1.0.2_amd64.deb
-Size: 46788
-MD5sum: 0fcf8a1df59e67fe7cc5662b8f19b8c8
-SHA1: 893963a8e1cab1ce1d0387c2b04e3e30608e361a
-SHA256: ee2592ac5d2a94864bfce8d30183360aa7fd44d767e01691c3a2a1329468c70a
+Size: 46812
+MD5sum: 75f2dbfc05454d26089be8d62f5cdf2e
+SHA1: 85485b33cfa15d3b30c07128925ed77609aecc2d
+SHA256: 76a5c96e3067828bd7e38d83aa9650cd8318931884adbda983a0c049dc979a11
 Section: libs
 Priority: optional
 Description: Headers e bibliotecas estaticas de libschiptree
 
 Package: schipia
-Version: 0.15.1
+Version: 0.16.0
 Architecture: amd64
 Maintainer: Eurico Schmidt <euricoalvesschmidt@gmail.com>
 Depends: adduser, libc6 (>= 2.38), libgomp1, libgomp1 (>= 6), libschipbase (>= 0.5.16), libschipbase-abi-2, libschiptree (>= 1.0.2), libschiptree-abi-1
 Conflicts: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
 Replaces: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
-Filename: ./schipia_0.15.1_amd64.deb
-Size: 467103040
-MD5sum: b1463023c33a851c1378cd12bee10379
-SHA1: 9eb83953f94b57dd57b92b3355e72098cbefb9af
-SHA256: 78907006b473a10aaaabe35cbfee931019a06693df84e14d09a8e4a470ce6cb4
+Filename: ./schipia_0.16.0_amd64.deb
+Size: 467133616
+MD5sum: ef4b7d41173b14815b2d8ee6d2770bb8
+SHA1: 498f5c164187c0f5f1c3844ff066b3f635bb8767
+SHA256: e3d8c958d38b3bb183a8d51ef1c76061a278ffbbde43769078a5acb34a103f31
 Section: science
 Priority: optional
 Description: SchipIA trained C language model with persistent memory

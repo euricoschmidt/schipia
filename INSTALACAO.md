@@ -1,6 +1,6 @@
 # Instalação e atualização
 
-A versão atual no repositório APT é **0.15.0**, para **Debian 13 (trixie), amd64**.
+A versão atual no repositório APT é **0.16.0**, para **Debian 13 (trixie), amd64**.
 Ela inclui o motor de inferência C11 (`Q4P` AVX2/NEON, MoE com streaming `mmap`, importador GGUF v2/v3, aceleração opcional CUDA e Vulkan via `dlopen`), a central de ajuda, seus manuais iniciais e o modelo de instruções em português. Não é preciso instalar Python, PyTorch nem SDKs de GPU para instalar ou executar.
 
 Os perfis Qwen de diálogo, programação e busca são opcionais e baixados
@@ -28,6 +28,7 @@ O binário detecta automaticamente a melhor configuração da máquina, mas pode
 | `SCHIPIA_VRAM_MB` | inteiro `>= 64` | Limite manual do cache LRU de VRAM em MiB (padrão: 80% livre em CUDA, 70% do heap `DEVICE_LOCAL` em Vulkan). |
 | `SCHIPIA_VK_DEVICE` | índice `0..15` | Escolhe manualmente a GPU Vulkan (padrão: prefere GPU discreta e depois integrada). |
 | `SCHIPIA_STREAM_MMAP` | `0` ou `1` | Força streaming `mmap` sob demanda com prefetch assíncrono e eviction (`MADV_COLD`) para modelos maiores que a RAM (ativado automaticamente quando o modelo excede `MemAvailable`/cgroup). |
+| `SCHIPIA_KV_Q8` | `0` ou `1` | Ativa quantização `Q8` no KV cache (-48% RAM; ativado automaticamente para `context > 8192` ou `layers > 48`). |
 
 Consulte [Desempenho](DESEMPENHO.md) para medições em CPU e GPU.
 

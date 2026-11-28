@@ -12,6 +12,7 @@ int qw_import_gguf(const char *gguf_path, const char *destination, int bits);
 int qw_pack_tree(const char *source, const char *destination);
 int qw_quantize_tree_q4(const char *source, const char *destination);
 int qw_quantize_tree_q4p(const char *source, const char *destination);
+int qw_quantize_tree_q4p_hq(const char *source, const char *destination);
 int qw_verify_tree(const char *path);
 /* Compatibility fingerprint for semantic indexes, not an authenticity hash. */
 uint64_t qw_signature(const char *path);

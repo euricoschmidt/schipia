@@ -1,9 +1,15 @@
-# SchipIA 0.15.1 — central de ajuda e motor de inferência em C11
+# SchipIA 0.16.0 — central de ajuda e motor de inferência em C11
 
-Motor C11 de alta eficiência para inferência local de modelos densos (até 128 camadas / 70B+) e **Mixture-of-Experts (MoE)**,
-memória persistente em `libschiptree`, central de ajuda autenticada e aceleração opcional em **CPU (AVX-512 VNNI, AVX2/FMA, ARM64 NEON)**, **NVIDIA CUDA (FP32 + Tensor Cores `mma.sync`)** e **Vulkan (NVIDIA, AMD, Intel e iGPUs)** — tudo em binário enxuto, sem Python em runtime e sem dependências de SDK de GPU em compilação.
+Motor C11 de alta eficiência para inferência local de modelos densos e **Mixture-of-Experts (MoE)** de grande porte (**até 160 camadas, 4.096 tensores, `dim <= 16.384`, `hidden <= 65.536`, contexto até 128K** — cobrindo escalas de 7B, 30B, 70B/72B, 235B e 405B+),
+memória persistente em `libschiptree`, central de ajuda autenticada e aceleração opcional em **CPU (AVX-512 VNNI, AVX2/FMA, ARM64 NEON)**, **NVIDIA CUDA (FP32 + Tensor Cores `mma.sync` + fusão QKV/SwiGLU em GPU)** e **Vulkan (NVIDIA, AMD, Intel e iGPUs)** — tudo em binário enxuto, sem Python em runtime e sem dependências de SDK de GPU em compilação.
 
-## Novidades das versões 0.15.0 / 0.15.1
+## Novidades da versão 0.16.0
+
+- **Modelos ultra-grandes e contexto estendido (até 128K)**: cabeçalho v3 retrocompatível com até **160 camadas** e **4.096 tensores**, suporte a `rope_scaling` (YaRN/Linear) e **FlashAttention / Online Softmax em blocos de 64** no prefill (zero alocação de buffer `scores`).
+- **KV Cache quantizado em `Q8`** (`SCHIPIA_KV_Q8=1`, ou automático para `context > 8192` ou `layers > 48`): reduz em **~48%** o consumo de RAM do KV cache em contextos longos e modelos 70B+.
+- **Quantização mista `Q4P-HQ` + avaliador de perplexidade (`schipia-qwen ppl`)**: `import-gguf ... q4p-hq` e `quantize-q4p-hq` mantêm `embed`, `lm_head` e `router` em `Q8` e empacotam as matrizes grandes em `Q4P`; `schipia-qwen ppl` mede `mean_nll` e perplexidade real em texto/código.
+- **Fusão de kernels em GPU CUDA**: `sct_cuda_matvec_qkv_q4p` e `sct_cuda_ffn_gate_up_swiglu_q4p` (com PTX `swiglu_f32` na GPU) reduzem em até 66% as transferências CPU↔GPU por camada.
+- **Micro-tiling 4×1 + prefetch no kernel `FP32` AVX2**: reduz em 4× as leituras do vetor `x` em operações `sct_matvec_rows` FP32.
 
 - **Kernels nativos AVX-512 VNNI (`vpdpbusd`)**: micro-kernel `4×4` sem *register spilling* em 32 registradores vetoriais com detecção automática em runtime (`sct_has_avx512_vnni()`), mantendo compatibilidade total com `-march=x86-64`.
 - **Tensor Cores em PTX puro (`sm_75+`)**: kernel `q4p_tc_m16n8k8` (`mma.sync.aligned.m16n8k8.row.col.f32.f16.f16.f32`) ativado automaticamente em lotes (`m >= 8`) sobre `Q4P`, entregando até **18,5× mais throughput por token** no prefill em GPU sem precisar de CUDA Toolkit.

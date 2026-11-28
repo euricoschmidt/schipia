@@ -12,8 +12,12 @@ schipia-qwen import-gguf modelo.gguf modelo-q4p.qw q4p
 # Importar HuggingFace .safetensors (qwen2, qwen3, qwen2_moe, qwen3_moe)
 schipia-qwen import ./dir-hf modelo.qw 8
 
-# Converter modelo .qw existente para Q4P (mais rápido e compacto)
+# Converter modelo .qw existente para Q4P ou Q4P-HQ (lm_head/embed/router em Q8)
 schipia-qwen quantize-q4p modelo.qw modelo-q4p.qwt
+schipia-qwen quantize-q4p-hq modelo.qw modelo-q4p-hq.qwt
+
+# Medir perplexidade real (mean_nll e perplexity) em um arquivo de texto/código
+schipia-qwen ppl modelo-q4p.qw vocab.qw texto.txt 256
 
 # Empacotar em diretório SQT e verificar integridade
 schipia-qwen pack-tree modelo.qw modelo.sqt

@@ -33,6 +33,15 @@ Medições de 26/11/2026 com `schipia 0.15.0` (`auto` = 6 threads em Intel Core 
 | Prefill com prefixo em cache (234 tokens) | ~5,8 s | **0,67 s** |
 | Tamanho do modelo `qwen3` em disco/RAM | ~4,3 GiB (Q8) | **2,3 GiB (`Q4P`)** |
 
+### Qualidade auditada — Perplexidade real (`schipia-qwen ppl`, `Qwen3-4B`, texto técnico PT-BR, 127 tokens)
+
+| Formato | `mean_nll` | Perplexidade | Tempo (127 tok) | Velocidade | Tamanho |
+|---|---:|---:|---:|---:|---:|
+| `Q8` (referência) | `1,9371` | `6,9386` | `17,854 s` | `7,11 tok/s` | `4,3 GiB` |
+| **`Q4P` (4,5 bits MSE)** | `2,0096` | **`7,4606`** (`+0,52`) | **`10,821 s`** | **`11,74 tok/s`** (**+65%**) | **`2,3 GiB`** (**-47%**) |
+
+Para máxima fidelidade em modelos grandes, o modo **`Q4P-HQ`** (`quantize-q4p-hq` / `import-gguf ... q4p-hq`) mantém `embed`, `lm_head` e `router` em `Q8` e empacota o restante em `Q4P`.
+
 ### GPU (`Q4P` 2048×2048, validado contra referência escalar de CPU)
 
 | Backend / GPU | Lote (`m`) | Erro máximo vs CPU | Tempo médio / matmul | Tempo por token |
