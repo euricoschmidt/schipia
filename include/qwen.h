@@ -4,6 +4,7 @@
 #include <stdint.h>
 typedef struct qw_model qw_model;
 typedef struct qw_tokenizer qw_tokenizer;
+typedef struct qw_lora qw_lora;
 /* Native C runtime. Original safetensors are read only during conversion.
  * Each runtime owns its KV cache; weights and vocabulary remain mmap-backed. */
 int qw_import(const char *source, const char *destination, int bits);
@@ -17,6 +18,17 @@ int qw_verify_tree(const char *path);
 /* Compatibility fingerprint for semantic indexes, not an authenticity hash. */
 uint64_t qw_signature(const char *path);
 qw_model *qw_open(const char *path, unsigned context);
+/* Lightweight session slot sharing read-only mmap weights (zero extra weight RAM). */
+qw_model *qw_fork_slot(const qw_model *base, unsigned context);
+int qw_batch_forward(qw_model **slots, const uint32_t *tokens, size_t n_slots,
+                     int logits);
+/* Multi-LoRA runtime adapters (target: 0=q,1=k,2=v,3=o,4=gate,5=up,6=down). */
+qw_lora *qw_lora_create(unsigned layers, unsigned rank, float alpha);
+int qw_lora_set_layer(qw_lora *lora, unsigned layer, int target,
+                      const float *a, const float *b,
+                      unsigned in_dim, unsigned out_dim);
+void qw_lora_close(qw_lora *lora);
+void qw_set_lora(qw_model *model, const qw_lora *lora);
 int qw_enable_kv_cache(qw_model *model, const char *directory);
 int qw_enable_moe_heat(qw_model *model, const char *path);
 void qw_close(qw_model *model);

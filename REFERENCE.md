@@ -1,9 +1,15 @@
-# SchipIA 0.16.0 — central de ajuda e motor de inferência em C11
+# SchipIA 0.17.0 — central de ajuda e motor de inferência em C11
 
 Motor C11 de alta eficiência para inferência local de modelos densos e **Mixture-of-Experts (MoE)** de grande porte (**até 160 camadas, 4.096 tensores, `dim <= 16.384`, `hidden <= 65.536`, contexto até 128K** — cobrindo escalas de 7B, 30B, 70B/72B, 235B e 405B+),
 memória persistente em `libschiptree`, central de ajuda autenticada e aceleração opcional em **CPU (AVX-512 VNNI, AVX2/FMA, ARM64 NEON)**, **NVIDIA CUDA (FP32 + Tensor Cores `mma.sync` + fusão QKV/SwiGLU em GPU)** e **Vulkan (NVIDIA, AMD, Intel e iGPUs)** — tudo em binário enxuto, sem Python em runtime e sem dependências de SDK de GPU em compilação.
 
-## Novidades da versão 0.16.0
+## Novidades da versão 0.17.0
+
+- **Continuous Batching / Multi-Slot (`qw_fork_slot` + `qw_batch_forward`)**: cria múltiplos slots de sessão compartilhando o mesmo `mmap` de pesos (zero duplicação de RAM de pesos) e executa `N` usuários concorrentes no mesmo forward em lote, lendo os pesos da RAM/VRAM uma única vez para todos os slots.
+- **Radix Prefix Cache persistente em blocos de 64 tokens** (`libschiptree`): compartilha automaticamente qualquer prefixo comum (prompt de sistema, manuais, telas, histórico) entre usuários e sessões diferentes.
+- **Multi-LoRA em runtime** (`qw_lora_create`, `qw_lora_set_layer`, `qw_set_lora`): troca de adaptadores por cliente/aplicativo em `O(1)` sem recarregar o modelo base.
+- **KV Cache quantizado em `Q4`** (`SCHIPIA_KV_Q4=1`, -72% RAM vs FP16, além de `SCHIPIA_KV_Q8=1` com -48% RAM) para contextos de 64K–128K em modelos 70B+.
+- **GGUF zero-fricção direto no `qw_open`**: abrir qualquer `.gguf` diretamente cria e reutiliza automaticamente o cache local `.q4p.qw` alinhado por página, unindo conveniência imediata à velocidade do `Q4P`.
 
 - **Modelos ultra-grandes e contexto estendido (até 128K)**: cabeçalho v3 retrocompatível com até **160 camadas** e **4.096 tensores**, suporte a `rope_scaling` (YaRN/Linear) e **FlashAttention / Online Softmax em blocos de 64** no prefill (zero alocação de buffer `scores`).
 - **KV Cache quantizado em `Q8`** (`SCHIPIA_KV_Q8=1`, ou automático para `context > 8192` ou `layers > 48`): reduz em **~48%** o consumo de RAM do KV cache em contextos longos e modelos 70B+.
