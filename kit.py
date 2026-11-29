@@ -23,16 +23,26 @@ def run(args, cwd=ROOT, **kwargs):
     subprocess.run(list(map(str, args)), cwd=cwd, env=ENV, check=True, **kwargs)
 
 
-def verify():
+def verify(require_debs=True):
+    skipped = []
     for line in (ROOT / 'SHA256SUMS').read_text().splitlines():
         digest, name = line.split('  ', 1)
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+        path = ROOT / name
+        if not path.exists():
+            if not require_debs and name.startswith('debs/') and name.endswith('.deb') and (ROOT / 'download-packages.sh').is_file():
+                skipped.append(name)
+                continue
+            hint = ' Execute ./download-packages.sh antes.' if (ROOT / 'download-packages.sh').is_file() else ''
+            raise RuntimeError(f'Arquivo ausente: {name}.{hint}')
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise RuntimeError('Checksum diferente: ' + name)
+    if skipped:
+        print('Aviso: pacotes grandes omitidos no Git/ZIP (' + ', '.join(skipped) + '); execute ./download-packages.sh se for instalar o .deb.', flush=True)
     print('OK: integridade da distribuição.', flush=True)
 
 
 def build():
-    verify()
+    verify(require_debs=False)
     kind = META['kind']
     if kind in ('libschip', 'schipmyserver'):
         run(['make', '-C', 'examples', 'all', 'CC=' + os.environ.get('CC', 'cc')])
