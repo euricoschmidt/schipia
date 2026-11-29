@@ -1,7 +1,17 @@
 # schipia: distribuição binária
 
 Versão **0.17.0**. Este repositório contém os pacotes, suas dependências Schip,
-headers, documentação e exemplos. Nenhum checkout privado é necessário.
+headers, documentação e exemplos em C. Nenhum checkout privado é necessário.
+
+## Novidades da versão 0.17.0
+
+- **Continuous Batching / Multi-Slot (`qw_fork_slot` + `qw_batch_forward`)**: atende múltiplos usuários concorrentes compartilhando o mesmo `mmap` de pesos (zero duplicação de RAM de pesos).
+- **Radix Prefix Cache persistente (`libschiptree`, blocos de 64 tokens)**: reaproveita prefixos comuns (prompt de sistema, manuais, telas) entre sessões e usuários diferentes.
+- **Multi-LoRA em runtime (`qw_lora_create` / `qw_set_lora`)**: troca de adaptadores por cliente/aplicativo em `O(1)`.
+- **KV Cache em `Q4` (`SCHIPIA_KV_Q4=1`, -72% RAM) e `Q8` (`SCHIPIA_KV_Q8=1`, -48% RAM)** + **FlashAttention Online Softmax** + suporte a modelos até **160 camadas / 128K contexto**.
+- **GGUF zero-fricção direto no `qw_open`** (auto-cache local `.q4p.qw`), **`Q4P-HQ`**, avaliador de perplexidade (`schipia-qwen ppl`), **AVX-512 VNNI** e **GPU CUDA (FP32 + Tensor Cores `mma.sync`) / Vulkan 1.0** via `dlopen`.
+
+Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md), a referência técnica em [REFERENCE.md](REFERENCE.md), os benchmarks em [DESEMPENHO.md](DESEMPENHO.md), o guia de modelos em [MODELOS.md](MODELOS.md) e os exemplos em C em [examples/README.md](examples/README.md).
 
 ## Instalação e atualização pelo APT (Debian 13 / amd64)
 

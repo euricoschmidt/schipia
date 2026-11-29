@@ -1,0 +1,32 @@
+# Histórico de versões — SchipIA
+
+Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
+
+## 0.17.0 (2026-11-28)
+- **Continuous Batching / Multi-Slot (`qw_fork_slot` + `qw_batch_forward`)**: permite abrir múltiplos slots de sessão compartilhando o mesmo `mmap` somente-leitura dos pesos (zero duplicação de RAM de pesos) e executar `N` requisições concorrentes em um único forward em lote.
+- **Radix Prefix Cache persistente em blocos de 64 tokens (`libschiptree`)**: reutilização automática de qualquer prefixo comum (prompt de sistema, manuais, telas, histórico) entre usuários e sessões diferentes.
+- **Multi-LoRA em runtime (`qw_lora_create`, `qw_lora_set_layer`, `qw_set_lora`)**: troca de adaptadores por cliente/aplicativo em `O(1)` sem recarregar o modelo base.
+- **KV Cache quantizado em `Q4` (`SCHIPIA_KV_Q4=1`)**: quantização assimétrica 4-bit por cabeça (-72% RAM vs FP16), voltada a contextos de 64K–128K em modelos 70B+.
+- **GGUF zero-fricção direto no `qw_open`**: abrir qualquer `.gguf` diretamente cria e reutiliza automaticamente o cache local `<arquivo>.q4p.qw` alinhado por página.
+- **Kit público (`kit.py`)**: `make` e `make check` agora compilam e validam os exemplos em C diretamente do ZIP/Git sem exigir o download prévio do `.deb` grande (467 MB).
+
+## 0.16.0 (2026-11-28)
+- **Modelos ultra-grandes e contexto até 128K (`131.072`)**: cabeçalho v3 retrocompatível para até **160 camadas**, **4.096 tensores**, `dim <= 16.384`, `hidden <= 65.536`, `heads <= 256`, `vocab <= 300.000` e `rope_scaling` (YaRN/Linear).
+- **FlashAttention / Online Softmax em blocos de 64** no prefill: passagem única sobre tiles quentes em L1 sem alocar `scores[heads × context]`.
+- **KV Cache quantizado em `Q8` (`SCHIPIA_KV_Q8=1`)**: -48% de RAM no KV cache (ativado automaticamente para `context > 8192` ou `layers > 48`).
+- **Quantização mista `Q4P-HQ` + avaliador de perplexidade (`schipia-qwen ppl`)**: `quantize-q4p-hq` e `import-gguf ... q4p-hq` mantêm `embed`, `lm_head` e `router` em `Q8` e o restante em `Q4P`; perplexidade auditada em PT-BR (`Qwen3-4B`: `6,94` Q8 vs `7,46` Q4P com +65% velocidade e -47% RAM).
+- **Fusão de kernels em GPU CUDA**: `sct_cuda_matvec_qkv_q4p` e `sct_cuda_ffn_gate_up_swiglu_q4p` (PTX `swiglu_f32` na GPU), reduzindo em até 66% as transferências CPU↔GPU.
+- **Micro-tiling `4×1` + prefetch no `FP32` AVX2** (`sct_rows_avx2_raw`).
+
+## 0.15.1 (2026-11-27)
+- **Kernels nativos AVX-512 VNNI (`vpdpbusd`)**: micro-kernel `4×4` em 32 registradores sem *spilling*, com dispatch automático em runtime (`sct_has_avx512_vnni()`).
+- **Tensor Cores em PTX puro (`sm_75+`)**: kernel `q4p_tc_m16n8k8` (`mma.sync.aligned.m16n8k8.row.col.f32.f16.f16.f32`) para lotes (`m >= 8`), alcançando `0,944 ms` para `m=32` (`0,0295 ms/tok`, 18,5× mais throughput/token vs FP32 na GTX 1650).
+- **Atenção causal em prefill com K/V contíguo pré-descompactado**: reduziu o prefill de 1.990 tokens no `subspace` de `55,37 s` para `50,49 s` (`58,30 s` total, 1,25× mais rápido que `llama.cpp` com metade da RAM).
+
+## 0.15.0 (2026-11-26)
+- **Formato `Q4P` (`type=5`)**: blocos 4×4 intercalados + MSE + AVX2 `int8×int8` (`maddubs`) + fusão QKV/SwiGLU + região OpenMP única no decode.
+- **Runtime MoE (`qwen3_moe`, `qwen2_moe` e *shared experts*)**: experts alinhados a `4096 B`, streaming `mmap` sob demanda, mapa de calor LFRU persistente, prefetch assíncrono em thread dedicada (`MADV_WILLNEED`), eviction (`MADV_COLD`) e prefill agrupado por expert (`qw_moe_mlp_batch`).
+- **Importador GGUF v2/v3 → `Q4P`** (`schipia-qwen import-gguf`, suportando `F32/F16/BF16/Q4_0/Q8_0/Q4_K/Q6_K`).
+- **Backends GPU zero-dependência (`dlopen`)**: CUDA (`libcuda.so.1`) e Vulkan 1.0 (`libvulkan.so.1` com SPIR-V 1.0 embutido) com cache LRU automático de VRAM.
+- **Threads dinâmicas (`sct_auto_threads`)**: respeita `OMP_NUM_THREADS`, cota `cgroup v2` e reserva 2 núcleos em servidores com ≥6 cores.
+- **Exemplos em C no kit público** (`examples/01..05`).
