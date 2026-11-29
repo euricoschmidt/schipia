@@ -23,8 +23,9 @@ schipia-qwen ppl modelo-q4p.qw vocab.qw texto.txt 256
 schipia-qwen pack-tree modelo.qw modelo.sqt
 schipia-qwen verify-tree modelo.sqt
 
-# Gerar texto (CPU dinâmica, CUDA ou Vulkan)
+# Gerar texto (CPU dinâmica, CUDA ou Vulkan) ou JSON estritamente válido (RFC 8259)
 schipia-qwen generate modelo-q4p.qw vocab.qw 'Explique o que é RAID 10.' 64
+schipia-qwen generate-json modelo-q4p.qw vocab.qw 'Retorne JSON com campos status e resumo.' 128
 SCHIPIA_GPU=1 schipia-qwen generate modelo-q4p.qw vocab.qw 'Explique o que é RAID 10.' 64
 ```
 

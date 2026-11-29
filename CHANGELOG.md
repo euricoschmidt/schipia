@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
 
+## 0.18.0 (2026-11-29)
+- **Saída estruturada garantida (Gramática JSON RFC 8259)**: autômato determinístico e mascaramento rápido de logits (`qw_json_grammar_*`, CLI `schipia-qwen generate-json`) garantindo 100% de JSON válido para automações, ERPs e tool calling.
+- **Scheduler Continuous Batching concorrente (`qw_scheduler`)**: thread dedicada de agendamento que recebe requisições de múltiplas threads simultâneas (`qw_scheduler_generate`), compartilha o `mmap` de pesos entre slots e avança todos os clientes ativos em um único `qw_batch_forward`.
+- **Suíte reproduzível de benchmarks (`benchmarks/run_suite.sh`)**: script pronto para auditar prefill, decode, pico de RAM (`KV F16` vs `Q8` vs `Q4`) e perplexidade (`schipia-qwen ppl`) em modelos 4B, 7B, 30B-MoE e 70B+.
+- **Novo exemplo em C (`examples/06_json_and_scheduler.c`)**: valida gramática JSON RFC 8259 e atendimento concorrente multi-thread via `qw_scheduler`.
+
 ## 0.17.0 (2026-11-28)
 - **Continuous Batching / Multi-Slot (`qw_fork_slot` + `qw_batch_forward`)**: permite abrir múltiplos slots de sessão compartilhando o mesmo `mmap` somente-leitura dos pesos (zero duplicação de RAM de pesos) e executar `N` requisições concorrentes em um único forward em lote.
 - **Radix Prefix Cache persistente em blocos de 64 tokens (`libschiptree`)**: reutilização automática de qualquer prefixo comum (prompt de sistema, manuais, telas, histórico) entre usuários e sessões diferentes.

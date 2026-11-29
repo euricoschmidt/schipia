@@ -1,7 +1,13 @@
-# SchipIA 0.17.0 — central de ajuda e motor de inferência em C11
+# SchipIA 0.18.0 — central de ajuda e motor de inferência em C11
 
 Motor C11 de alta eficiência para inferência local de modelos densos e **Mixture-of-Experts (MoE)** de grande porte (**até 160 camadas, 4.096 tensores, `dim <= 16.384`, `hidden <= 65.536`, contexto até 128K** — cobrindo escalas de 7B, 30B, 70B/72B, 235B e 405B+),
 memória persistente em `libschiptree`, central de ajuda autenticada e aceleração opcional em **CPU (AVX-512 VNNI, AVX2/FMA, ARM64 NEON)**, **NVIDIA CUDA (FP32 + Tensor Cores `mma.sync` + fusão QKV/SwiGLU em GPU)** e **Vulkan (NVIDIA, AMD, Intel e iGPUs)** — tudo em binário enxuto, sem Python em runtime e sem dependências de SDK de GPU em compilação.
+
+## Novidades da versão 0.18.0
+
+- **Saída JSON garantida (RFC 8259)**: mascaramento de logits por gramática JSON (`qw_json_grammar_*` e `schipia-qwen generate-json`) com sobrecarga sub-milissegundo (verificação rápida de top-64 com fallback total).
+- **Scheduler Continuous Batching multi-thread (`qw_scheduler`)**: agendamento concorrente de múltiplos clientes no mesmo lote (`qw_scheduler_create`, `qw_scheduler_generate`) compartilhando 1× a RAM dos pesos.
+- **Suíte reproduzível de benchmarks (`benchmarks/run_suite.sh`)**: mede prefill, decode, pico de RAM (`KV F16` / `Q8` / `Q4`) e perplexidade (`schipia-qwen ppl`).
 
 ## Novidades da versão 0.17.0
 

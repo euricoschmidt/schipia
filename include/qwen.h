@@ -5,6 +5,8 @@
 typedef struct qw_model qw_model;
 typedef struct qw_tokenizer qw_tokenizer;
 typedef struct qw_lora qw_lora;
+typedef struct qw_json_grammar qw_json_grammar;
+typedef struct qw_scheduler qw_scheduler;
 /* Native C runtime. Original safetensors are read only during conversion.
  * Each runtime owns its KV cache; weights and vocabulary remain mmap-backed. */
 int qw_import(const char *source, const char *destination, int bits);
@@ -29,6 +31,23 @@ int qw_lora_set_layer(qw_lora *lora, unsigned layer, int target,
                       unsigned in_dim, unsigned out_dim);
 void qw_lora_close(qw_lora *lora);
 void qw_set_lora(qw_model *model, const qw_lora *lora);
+/* Continuous batching multi-slot scheduler (thread-safe). */
+qw_scheduler *qw_scheduler_create(const qw_model *base, unsigned max_slots,
+                                  unsigned context);
+void qw_scheduler_close(qw_scheduler *sched);
+int qw_scheduler_generate(qw_scheduler *sched, const uint32_t *prompt,
+                          size_t prompt_len, unsigned max_tokens,
+                          uint32_t eos_token, uint32_t *out_tokens,
+                          size_t *out_len);
+/* Structured JSON output grammar-constrained logit masking (RFC 8259). */
+qw_json_grammar *qw_json_grammar_create(const qw_tokenizer *tok);
+void qw_json_grammar_reset(qw_json_grammar *g);
+int qw_json_grammar_advance(qw_json_grammar *g, const char *piece, size_t len);
+void qw_json_grammar_mask_logits(const qw_json_grammar *g,
+                                 const qw_tokenizer *tok, float *logits,
+                                 unsigned vocab);
+int qw_json_grammar_done(const qw_json_grammar *g);
+void qw_json_grammar_close(qw_json_grammar *g);
 int qw_enable_kv_cache(qw_model *model, const char *directory);
 int qw_enable_moe_heat(qw_model *model, const char *path);
 void qw_close(qw_model *model);

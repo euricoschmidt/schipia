@@ -4,4 +4,4 @@
 !/examples/*.c
 *.o
 core
-/debs/schipia_0.17.0_amd64.deb
+/debs/schipia_0.18.0_amd64.deb

@@ -1,6 +1,6 @@
 # Instalação e atualização
 
-A versão atual no repositório APT é **0.17.0**, para **Debian 13 (trixie), amd64**.
+A versão atual no repositório APT é **0.18.0**, para **Debian 13 (trixie), amd64**.
 Ela inclui o motor de inferência C11 (`Q4P` AVX2/NEON, MoE com streaming `mmap`, importador GGUF v2/v3, aceleração opcional CUDA e Vulkan via `dlopen`), a central de ajuda, seus manuais iniciais e o modelo de instruções em português. Não é preciso instalar Python, PyTorch nem SDKs de GPU para instalar ou executar.
 
 Os perfis Qwen de diálogo, programação e busca são opcionais e baixados

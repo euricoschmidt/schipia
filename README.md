@@ -1,17 +1,16 @@
 # schipia: distribuição binária
 
-Versão **0.17.0**. Este repositório contém os pacotes, suas dependências Schip,
-headers, documentação e exemplos em C. Nenhum checkout privado é necessário.
+Versão **0.18.0**. Este repositório contém os pacotes, suas dependências Schip,
+headers, documentação, exemplos em C e suíte de benchmarks. Nenhum checkout privado é necessário.
 
-## Novidades da versão 0.17.0
+## Novidades da versão 0.18.0
 
-- **Continuous Batching / Multi-Slot (`qw_fork_slot` + `qw_batch_forward`)**: atende múltiplos usuários concorrentes compartilhando o mesmo `mmap` de pesos (zero duplicação de RAM de pesos).
-- **Radix Prefix Cache persistente (`libschiptree`, blocos de 64 tokens)**: reaproveita prefixos comuns (prompt de sistema, manuais, telas) entre sessões e usuários diferentes.
-- **Multi-LoRA em runtime (`qw_lora_create` / `qw_set_lora`)**: troca de adaptadores por cliente/aplicativo em `O(1)`.
-- **KV Cache em `Q4` (`SCHIPIA_KV_Q4=1`, -72% RAM) e `Q8` (`SCHIPIA_KV_Q8=1`, -48% RAM)** + **FlashAttention Online Softmax** + suporte a modelos até **160 camadas / 128K contexto**.
-- **GGUF zero-fricção direto no `qw_open`** (auto-cache local `.q4p.qw`), **`Q4P-HQ`**, avaliador de perplexidade (`schipia-qwen ppl`), **AVX-512 VNNI** e **GPU CUDA (FP32 + Tensor Cores `mma.sync`) / Vulkan 1.0** via `dlopen`.
+- **Saída estruturada garantida (Gramática JSON RFC 8259)**: mascaramento rápido de logits (`qw_json_grammar_*` e CLI `schipia-qwen generate-json`) garantindo 100% de JSON válido para ERPs, automações e tool calling.
+- **Scheduler Continuous Batching multi-thread (`qw_scheduler`)**: atendimento concorrente de múltiplos usuários no mesmo forward em lote compartilhando 1× o `mmap` de pesos (`qw_fork_slot` + `qw_batch_forward`).
+- **Suíte reproduzível de benchmarks (`benchmarks/run_suite.sh`)**: mede prefill, decode, pico de RAM (`KV F16` / `Q8` / `Q4`) e perplexidade (`schipia-qwen ppl`) em modelos 4B, 7B, 30B-MoE e 70B+.
+- **Destaques acumulados (0.15–0.17)**: Radix Prefix Cache persistente (`libschiptree`, blocos de 64 tokens), Multi-LoRA em runtime, KV Cache `Q4` (-72% RAM) e `Q8` (-48% RAM), FlashAttention Online Softmax, até **160 camadas / 128K contexto**, GGUF zero-fricção (`qw_open`), `Q4P-HQ`, **AVX-512 VNNI** e **GPU CUDA (FP32 + Tensor Cores `mma.sync` + fusão) / Vulkan 1.0** via `dlopen`.
 
-Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md), a referência técnica em [REFERENCE.md](REFERENCE.md), os benchmarks em [DESEMPENHO.md](DESEMPENHO.md), o guia de modelos em [MODELOS.md](MODELOS.md) e os exemplos em C em [examples/README.md](examples/README.md).
+Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md), a referência técnica em [REFERENCE.md](REFERENCE.md), os benchmarks em [DESEMPENHO.md](DESEMPENHO.md), o guia de modelos em [MODELOS.md](MODELOS.md) e os 6 exemplos em C em [examples/README.md](examples/README.md).
 
 ## Instalação e atualização pelo APT (Debian 13 / amd64)
 
