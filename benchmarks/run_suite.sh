@@ -30,8 +30,17 @@ P2000=$(python3 -c 'print("Explique em detalhes tecnicos como funciona o faturam
 run_case() {
   local label="$1" prompt="$2" extra_env="${3:-}"
   echo "--- $label ---"
-  env $extra_env /usr/bin/time -f "wall=%es peak_rss_kib=%M" \
-    "$BIN" generate "$MODEL" "$VOCAB" "$prompt" 64 2>&1 >/dev/null | grep -E "prompt=|wall="
+  if [ -x /usr/bin/time ]; then
+    env $extra_env /usr/bin/time -f "wall=%es peak_rss_kib=%M" \
+      "$BIN" generate "$MODEL" "$VOCAB" "$prompt" 64 2>&1 >/dev/null | grep -E "prompt=|wall="
+  else
+    local t0 t1 wall
+    t0=$(date +%s%N)
+    env $extra_env "$BIN" generate "$MODEL" "$VOCAB" "$prompt" 64 2>&1 >/dev/null | grep -E "prompt=" || true
+    t1=$(date +%s%N)
+    wall=$(awk -v a="$t0" -v b="$t1" 'BEGIN{printf "%.2f", (b-a)/1e9}')
+    echo "wall=${wall}s peak_rss_kib=N/A (instale o pacote 'time' para medir RSS)"
+  fi
 }
 
 run_case "Prefill ~512t + Decode 64t (KV F16)" "$P512" "SCHIPIA_KV_Q8=0 SCHIPIA_KV_Q4=0"

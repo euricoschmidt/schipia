@@ -263,7 +263,7 @@ O utilitário `./bin/schipia-import-gguf` converte arquivos **GGUF v2/v3**
 
 Recursos suportados na importação:
 - **Tipos de tensor**: `F32`, `F16`, `BF16`, `Q8_0`, `Q4_0` e `Q4_K` (requantizados diretamente para blocos Q4 da SchipIA).
-- **Arquitetura**: Grouped-Query Attention (**GQA**, `kv_heads != heads`), `rope_theta` configurável, `rms_eps` configurável, até 48 camadas (`SCT_MAX_LAYERS`), `dim <= 8192`, `hidden <= 32768`, `vocab <= 262144` e contexto até `131072` tokens.
+- **Arquitetura**: Grouped-Query Attention (**GQA**, `kv_heads != heads`), `rope_theta` configurável, `rms_eps` configurável, até **160 camadas** (`QW_MAX_LAYERS`, cabeçalho v3), `dim <= 16384`, `hidden <= 65536`, `heads <= 256`, `vocab <= 300000`, `rope_scaling` (YaRN/Linear) e contexto até `131072` tokens.
 - **Tokenizador**: extração automática de tokens e merges BPE dos metadados GGUF.
 
 ## Bundle em árvore, alinhamento de página e deduplicação (`--tree --page-align`)

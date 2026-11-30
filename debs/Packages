@@ -66,20 +66,21 @@ Priority: optional
 Description: Headers e bibliotecas estaticas de libschiptree
 
 Package: schipia
-Version: 0.18.0
+Version: 0.18.1
 Architecture: amd64
-Maintainer: Eurico Schmidt <euricoalvesschmidt@gmail.com>
-Depends: adduser, libc6 (>= 2.38), libgomp1, libgomp1 (>= 6), libschipbase (>= 0.5.16), libschipbase-abi-2, libschiptree (>= 1.0.2), libschiptree-abi-1
+Maintainer: Eurico Schmidt <euricosalvesschmidt@gmail.com>
+Depends: libc6 (>= 2.38), libgomp1, adduser, curl, libschiptree (>= 1.0.0+schip3), libschipbase (>= 0.5.15+schip3)
 Conflicts: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
 Replaces: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
-Filename: ./schipia_0.18.0_amd64.deb
-Size: 467118732
-MD5sum: 314c58083ef9a7ad5e70e89124cc87bb
-SHA1: b7c5c61f7d1005150c47acfe808964727a800310
-SHA256: dbfe57a137209d83b35deef6704d8de600f15361e24d4038d8a84082a7b40c52
+Filename: ./schipia_0.18.1_amd64.deb
+Size: 514510994
+MD5sum: cfe682d7b0537da253745d4cbed177d3
+SHA1: a6ba194773de612ac9d55446283b46676e0f9c8e
+SHA256: febb69493a4915a5ea05edfe190c0c33d456680768e6b3308c98308a9d04d15c
 Section: science
 Priority: optional
-Description: SchipIA trained C language model with persistent memory
- Tucano 160M Portuguese weights in lossless bfloat16; optional 8-bit packing, exact ranked BPE tokenizer and hybrid KV index.
- Includes interactive generation, checkpoint/resume and quality evaluation.
+Description: SchipIA central helpdesk with grounded Portuguese answers
+ Shared application documentation, authenticated context and permissions,
+ persistent dialogue feedback and reviewed knowledge contributions.
+ Includes Portuguese instruction model, legacy generation and evaluation tools.
 

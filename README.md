@@ -1,14 +1,15 @@
 # schipia: distribuição binária
 
-Versão **0.18.0**. Este repositório contém os pacotes, suas dependências Schip,
+Versão **0.18.1**. Este repositório contém os pacotes, suas dependências Schip,
 headers, documentação, exemplos em C e suíte de benchmarks. Nenhum checkout privado é necessário.
 
-## Novidades da versão 0.18.0
+## Novidades da versão 0.18.1
 
-- **Saída estruturada garantida (Gramática JSON RFC 8259)**: mascaramento rápido de logits (`qw_json_grammar_*` e CLI `schipia-qwen generate-json`) garantindo 100% de JSON válido para ERPs, automações e tool calling.
-- **Scheduler Continuous Batching multi-thread (`qw_scheduler`)**: atendimento concorrente de múltiplos usuários no mesmo forward em lote compartilhando 1× o `mmap` de pesos (`qw_fork_slot` + `qw_batch_forward`).
-- **Suíte reproduzível de benchmarks (`benchmarks/run_suite.sh`)**: mede prefill, decode, pico de RAM (`KV F16` / `Q8` / `Q4`) e perplexidade (`schipia-qwen ppl`) em modelos 4B, 7B, 30B-MoE e 70B+.
-- **Destaques acumulados (0.15–0.17)**: Radix Prefix Cache persistente (`libschiptree`, blocos de 64 tokens), Multi-LoRA em runtime, KV Cache `Q4` (-72% RAM) e `Q8` (-48% RAM), FlashAttention Online Softmax, até **160 camadas / 128K contexto**, GGUF zero-fricção (`qw_open`), `Q4P-HQ`, **AVX-512 VNNI** e **GPU CUDA (FP32 + Tensor Cores `mma.sync` + fusão) / Vulkan 1.0** via `dlopen`.
+- **Quantização `BF16`/`FP32` → `Q4`/`Q4P`/`Q4P-HQ` corrigida**: `schipia-qwen quantize-q4`, `quantize-q4p` e `quantize-q4p-hq` agora convertem corretamente modelos de origem `BF16` e `FP32` (preservando `embed`/`lm_head`/`router` em `Q8` para ativar os caminhos rápidos).
+- **Paridade bit-a-bit no Continuous Batching (`Q4P`)**: `qw_batch_forward` agora usa exatamente a mesma atenção `sct_softmax` de 2 passes do `qw_forward` (`max_diff = 0.000e+00`, `8/8` idêntico no `qw_scheduler`).
+- **AVX-512 VNNI opt-in (`SCHIPIA_AVX512_VNNI=1`)**: CPUs Xeon com AVX-512 passam a usar por padrão o caminho AVX2 `int8×int8` validado.
+- **CLI, benchmark e documentação**: `usage:` completo no `schipia-qwen`, fallback sem `/usr/bin/time` em `benchmarks/run_suite.sh`, limite de 160 camadas atualizado em `MODELOS.md` e notas explícitas de metodologia em `DESEMPENHO.md`.
+- **Destaques acumulados (0.15–0.18)**: Gramática JSON RFC 8259 (`qw_json_grammar_*`, `generate-json`), Scheduler Continuous Batching (`qw_scheduler`), Radix Prefix Cache (`libschiptree`), Multi-LoRA em runtime, KV Cache `Q4` (-72% RAM) e `Q8` (-48% RAM), até **160 camadas / 128K contexto**, GGUF zero-fricção (`qw_open`), `Q4P-HQ` e **GPU CUDA (FP32 + Tensor Cores `mma.sync`) / Vulkan 1.0** via `dlopen`.
 
 Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md), a referência técnica em [REFERENCE.md](REFERENCE.md), os benchmarks em [DESEMPENHO.md](DESEMPENHO.md), o guia de modelos em [MODELOS.md](MODELOS.md) e os 6 exemplos em C em [examples/README.md](examples/README.md).
 

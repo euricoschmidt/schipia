@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
 
+## 0.18.1 (2026-11-29)
+- **Correção de `quantize-q4`, `quantize-q4p` e `quantize-q4p-hq` com origem BF16/FP32**: `pack_tree_internal` agora expande tensores `BF16` (`type=16`) e `FP32` (`type=32`) antes de quantizar (em vez de copiá-los sem conversão); tensores `embed`, `lm_head` e `router` em `BF16`/`FP32` são convertidos para `Q8` para manter máxima precisão e ativar os caminhos rápidos `q4p_fast` e `qw_batch_forward`.
+- **Paridade bit-a-bit entre `qw_batch_forward` e `qw_forward` em Q4P (`max_diff = 0.000e+00`, `8/8` idêntico no `qw_scheduler`)**: a atenção em `qw_batch_forward` passou a usar exatamente o mesmo `sct_softmax` de 2 passes do `qw_forward`, eliminando a diferença de `~5e-8` que podia cruzar fronteiras de arredondamento `int8` no `Q4P` em sequências longas.
+- **Kernels AVX-512 VNNI tornados *opt-in* (`SCHIPIA_AVX512_VNNI=1`)**: em CPUs Xeon com AVX-512, o padrão passa a usar o caminho AVX2 `int8×int8` já validado em produção (evitando o gargalo de 16 reduções horizontais por bloco no kernel VNNI atual até a reescrita com acumulação vetorial e validação em hardware AVX-512).
+- **CLI, benchmark e documentação**: `schipia-qwen` agora lista todos os subcomandos no `usage:`; `benchmarks/run_suite.sh` funciona mesmo sem `/usr/bin/time` instalado (fallback automático via `date +%s%N`); corrigido o limite de camadas em `MODELOS.md` (160 camadas) e adicionadas notas explícitas de metodologia em `DESEMPENHO.md`.
+
 ## 0.18.0 (2026-11-29)
 - **Saída estruturada garantida (Gramática JSON RFC 8259)**: autômato determinístico e mascaramento rápido de logits (`qw_json_grammar_*`, CLI `schipia-qwen generate-json`) garantindo 100% de JSON válido para automações, ERPs e tool calling.
 - **Scheduler Continuous Batching concorrente (`qw_scheduler`)**: thread dedicada de agendamento que recebe requisições de múltiplas threads simultâneas (`qw_scheduler_generate`), compartilha o `mmap` de pesos entre slots e avança todos os clientes ativos em um único `qw_batch_forward`.
