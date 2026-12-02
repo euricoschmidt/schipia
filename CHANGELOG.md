@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
 
+## 0.18.3 (2026-12-01)
+- **Prefill `BF16` ~10× mais rápido (`6×16` BLIS em L1)**: novo `sct_matvec_rows_bf16_batch` / `sct_bf16_batch_avx2_raw` com painel transposto de 16 KiB em L1 e 12 acumuladores YMM (zero spill), levando o prefill de 512 tokens em 4 threads (`i7-9700`) de `11,7` para `114,1 tok/s` no `Coder 1.5B` e de `4,2` para `43,2 tok/s` no `Qwen3-4B`.
+- **Prefill `Q4P` +16% a +18% mais rápido (`prefill_panel_q4p_f32`)**: micro-kernel `6×16` AVX2 FMA em L1 sobre painel `Q4P` descompactado uma única vez por lote com ativações em FP32 (`Coder 1.5B`: `96,7 → 114,3 tok/s`; `Qwen3-4B`: `37,0 → 43,3 tok/s`; `Coder 7B`: `22,2 → 25,7 tok/s`), além de `q4p_quantize_x_i8` vetorizada em AVX2.
+- **Qualidade 4 bits aprimorada (`Q4P` e `Q4P-HQ`)**: `sct_q4_quantize_row_mse` com assimetria `max_pos/7` vs `max_neg/8` + refinamento analítico de mínimos quadrados; `Q4P-HQ` agora protege também `v_proj` (todas as camadas) e `down_proj` nas camadas críticas (`Qwen3-4B` PT-BR PPL `9,477 → 9,196`).
+- **Robustez do `schipia-qwen-server`**: fechamento de `qw_constraint *call` em caminhos de erro, cancelamento imediato da geração quando o cliente SSE desconecta (`!st->failed`) e `prompt_tokens_details.cached_tokens` no chunk SSE com `include_usage`.
+
+## 0.18.2 (2026-11-30)
+- **Chamada de ferramentas (tool calling) compatível com a API da OpenAI**: novo `schipia-qwen-server` com `POST /v1/chat/completions` aceitando `tools`, `tool_choice` (`auto`, `none`, `required` ou função nomeada) e `parallel_tool_calls`, devolvendo `tool_calls` e `finish_reason: "tool_calls"`, com e sem streaming SSE; também `response_format` `json_object`/`json_schema`.
+- **Gramática restrita por esquema** (`qw_constraint_*`, `include/qwen_tools.h`): dentro de `<tool_call>` o modelo só consegue emitir `{"name": <ferramenta declarada>, "arguments": <objeto válido para o JSON Schema dela>}`; tipos, `required`, `enum`, chaves desconhecidas e repetidas são barrados token a token. A amostragem escolhe só entre candidatos validados (correto também com temperatura).
+- **Template de chat Qwen3 e Qwen2.5 em C** (`qw_chat_render`), byte a byte igual ao `apply_chat_template` do Transformers em 11 gabaritos (`tests/fixtures/chat`).
+- **Chamadas escritas como texto** (comuns no Qwen2.5-Coder, sem `<tool_call>`) são reconhecidas quando a resposta inteira é uma chamada válida para o esquema.
+- **Laço de agente barato**: cada requisição reaproveita o prefixo em comum com a anterior (`qw_prefill_cached`); o uso informa `prompt_tokens_details.cached_tokens`.
+- **Serviço e publicação**: `schipia-qwen.service` (desabilitado por padrão, núcleos 0–3, `Nice=10`) e `deploy-qwen.sh DOMINIO` (HTTPS com Let's Encrypt, chave de API no Nginx, limites por IP, streaming sem buffer).
+- Testes: `test_qwen_tools` (no `run_checks.sh`) e `test_qwen_server.sh MODELO VOCAB [qwen3|qwen2.5]` de ponta a ponta.
+- **Correção no helpdesk (rejeição de contribuição)**: respostas dadas a partir de uma contribuição aprovada ficavam gravadas como diálogos (`source: learned:N`) e continuavam sendo reaproveitadas pela memória depois que o curador rejeitava a contribuição. Agora o diálogo herda a proveniência (seguindo também `learned:dialogue:N`) e some junto com a fonte rejeitada. Defeito anterior à 0.18.2; `test_helpdesk_http` linha 86 voltou a passar com o modelo.
+
 ## 0.18.1 (2026-11-29)
 - **Correção de `quantize-q4`, `quantize-q4p` e `quantize-q4p-hq` com origem BF16/FP32**: `pack_tree_internal` agora expande tensores `BF16` (`type=16`) e `FP32` (`type=32`) antes de quantizar (em vez de copiá-los sem conversão); tensores `embed`, `lm_head` e `router` em `BF16`/`FP32` são convertidos para `Q8` para manter máxima precisão e ativar os caminhos rápidos `q4p_fast` e `qw_batch_forward`.
 - **Paridade bit-a-bit entre `qw_batch_forward` e `qw_forward` em Q4P (`max_diff = 0.000e+00`, `8/8` idêntico no `qw_scheduler`)**: a atenção em `qw_batch_forward` passou a usar exatamente o mesmo `sct_softmax` de 2 passes do `qw_forward`, eliminando a diferença de `~5e-8` que podia cruzar fronteiras de arredondamento `int8` no `Q4P` em sequências longas.

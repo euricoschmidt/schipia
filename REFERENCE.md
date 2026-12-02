@@ -3,6 +3,57 @@
 Motor C11 de alta eficiência para inferência local de modelos densos e **Mixture-of-Experts (MoE)** de grande porte (**até 160 camadas, 4.096 tensores, `dim <= 16.384`, `hidden <= 65.536`, contexto até 128K** — cobrindo escalas de 7B, 30B, 70B/72B, 235B e 405B+),
 memória persistente em `libschiptree`, central de ajuda autenticada e aceleração opcional em **CPU (AVX-512 VNNI, AVX2/FMA, ARM64 NEON)**, **NVIDIA CUDA (FP32 + Tensor Cores `mma.sync` + fusão QKV/SwiGLU em GPU)** e **Vulkan (NVIDIA, AMD, Intel e iGPUs)** — tudo em binário enxuto, sem Python em runtime e sem dependências de SDK de GPU em compilação.
 
+## Chamada de ferramentas: `schipia-qwen-server` (0.18.2)
+
+Servidor de chat compatível com a API da OpenAI para os modelos Qwen, base para agentes:
+qualquer cliente que fale `tools`/`tool_calls` (SDKs da OpenAI, frameworks de agentes)
+passa a usar a SchipIA sem mudanças.
+
+```sh
+schipia-qwen-server qwen3-4b-q8.qw vocab.qw --port 8080 --family qwen3 --context 8192
+curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "messages": [{"role": "user", "content": "Qual a temperatura em Recife?"}],
+  "tools": [{"type": "function", "function": {"name": "get_weather",
+    "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}}]}'
+```
+
+- `tool_choice`: `auto` (padrão), `none`, `required` ou `{"type":"function","function":{"name":...}}`;
+  `parallel_tool_calls` (padrão `true`); `stream` com `stream_options.include_usage`;
+  `response_format` `json_object` ou `json_schema`; `temperature`, `top_p`, `top_k`, `seed`, `max_tokens`.
+- A chamada é restrita por gramática ao JSON Schema da ferramenta: tipos, `required`, `enum`,
+  arrays e objetos aninhados. Objetos com `properties` aceitam só as chaves declaradas.
+  `anyOf`/`oneOf`/`$ref` viram "qualquer JSON válido".
+- O template de chat é idêntico ao do Transformers para Qwen3 (`--family qwen3`, padrão) e
+  Qwen2.5 (`--family qwen2.5`). No Qwen2.5, `arguments` em string é renderizado como objeto,
+  o formato do treinamento.
+- Modelos que escrevem a chamada como texto, sem `<tool_call>` (Qwen2.5-Coder), também são
+  atendidos: se a resposta inteira for exatamente uma chamada válida para o esquema de uma
+  ferramenta declarada, ela vira `tool_calls`.
+- Escuta em `127.0.0.1` por padrão e **não tem autenticação**: para expor, use um proxy com
+  autenticação. Atende uma requisição por vez; o prefixo comum com a anterior reaproveita o KV.
+- Ainda não suportados: `stop`, `n > 1`, `logprobs`, imagens.
+
+Teste de ponta a ponta: `/usr/libexec/schipia/test_qwen_server.sh MODELO VOCAB qwen3`.
+
+### Serviço e publicação por HTTPS
+
+O pacote traz `schipia-qwen.service` (desabilitado; usuário `schipia`, núcleos 0–3, `Nice=10`,
+porta 8095 em `127.0.0.1`) e `/usr/libexec/schipia/deploy-qwen.sh`. O modelo não vem no pacote:
+
+```sh
+install -d -o schipia -g schipia -m750 /var/lib/schipia-qwen/model
+install -o schipia -g schipia -m640 qwen3-4b-q8.qw /var/lib/schipia-qwen/model/model.qw
+install -o schipia -g schipia -m640 vocab.qw /var/lib/schipia-qwen/model/vocab.qw
+systemctl enable --now schipia-qwen
+/usr/libexec/schipia/deploy-qwen.sh schipia-qwen.vsp.tec.br   # depois que o DNS responder
+```
+
+Ajustes em `/etc/schipia/qwen.env` (`QWEN_PORT`, `QWEN_FAMILY`, `QWEN_CONTEXT`, `QWEN_THREADS`,
+`QWEN_NAME`). O script pede o certificado ao Let's Encrypt, gera uma chave em
+`/etc/schipia/qwen-keys.conf` (só root lê; uma linha `"Bearer CHAVE" 1;` por cliente) e publica
+`/v1/*` exigindo `Authorization: Bearer CHAVE`, com 30 requisições por minuto e 2 conexões por IP,
+streaming sem buffer e `/health` aberto. A chave não é repassada ao servidor.
+
 ## Novidades da versão 0.18.0
 
 - **Saída JSON garantida (RFC 8259)**: mascaramento de logits por gramática JSON (`qw_json_grammar_*` e `schipia-qwen generate-json`) com sobrecarga sub-milissegundo (verificação rápida de top-64 com fallback total).

@@ -30,6 +30,7 @@ int sct_matvec_rows_scalar(const float *,const float *,float *,size_t,size_t);
  */
 int sct_matvec_rows_bf16(const uint16_t *,const float *,float *,size_t rows,size_t columns);
 int sct_matvec_rows_bf16_scalar(const uint16_t *,const float *,float *,size_t,size_t);
+int sct_matvec_rows_bf16_batch(const uint16_t *,const float *,float *,size_t m,size_t rows,size_t columns,size_t x_stride,size_t y_stride);
 void sct_bf16_expand(const uint16_t *,float *,size_t);
 /* Q8: lossy 8-bit weights. A row is ceil(columns/32) blocks of
  * [uint16 scale][32 x int8]; the scale is the upper half of a float32 and

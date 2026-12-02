@@ -4,8 +4,8 @@ Repositório: **https://deb.schip.com.br**. Os pacotes disponíveis são para
 **Debian 13 (trixie), arquitetura amd64**. Não use esta fonte em outra versão
 do Debian, no Ubuntu ou em outra arquitetura.
 
-**Atualização para Schipmyserver/libschip 0.5.28:** leia as
-[notas da versão atual](https://deb.schip.com.br/schipmyserver/0.5.28/RELEASE.md)
+**Atualização para Schipmyserver/libschip 0.5.29:** leia as
+[notas da versão atual](https://deb.schip.com.br/schipmyserver/0.5.29/RELEASE.md)
 e o [inventário e procedimento de atualização](https://deb.schip.com.br/schipmyserver/0.5.27/UPGRADE.md).
 Use o candidato atual do APT; não fixe versões dos exemplos históricos.
 Os novos pacotes coordenam parada, backup frio conferido, migração offline
