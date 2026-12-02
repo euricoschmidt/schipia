@@ -19,10 +19,10 @@ extern "C" {
 #include "memory_store.h"
 #include "helpdesk.h"
 
-#define SCHIPIA_VERSION_STRING "0.18.3"
+#define SCHIPIA_VERSION_STRING "0.19.0"
 #define SCHIPIA_VERSION_MAJOR  0
-#define SCHIPIA_VERSION_MINOR  18
-#define SCHIPIA_VERSION_PATCH  3
+#define SCHIPIA_VERSION_MINOR  19
+#define SCHIPIA_VERSION_PATCH  0
 
 #ifdef __cplusplus
 }

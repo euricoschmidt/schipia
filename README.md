@@ -1,16 +1,14 @@
 # schipia: distribuição binária
 
-Versão **0.18.3**. Este repositório contém os pacotes, suas dependências Schip,
-headers, documentação, exemplos em C e suíte de benchmarks. Nenhum checkout privado é necessário.
+Versão **0.19.0**. Este repositório contém os pacotes, suas dependências Schip,
+headers, documentação e exemplos. Nenhum checkout privado é necessário.
 
-## Novidades das versões 0.18.2 e 0.18.3
+### Destaques da versão 0.19.0
 
-- **Prefill `BF16` ~10× mais rápido e `Q4P` +16% a +18% (`6×16` BLIS em L1)**: micro-kernels `6 tokens × 16 rows` AVX2 FMA sobre painel de 16 KiB em L1 (`Coder 1.5B BF16`: `11,7 → 114,1 tok/s`; `Qwen3-4B BF16`: `4,2 → 43,2 tok/s`; `Coder 1.5B Q4P`: `96,7 → 114,3 tok/s`; `Qwen3-4B Q4P`: `37,0 → 43,3 tok/s`).
-- **Qualidade 4 bits aprimorada (`Q4P` e `Q4P-HQ`)**: busca MSE assimétrica com refinamento analítico de mínimos quadrados; `Q4P-HQ` agora protege também `v_proj` e `down_proj` críticos em `Q8` (`Qwen3-4B` PT-BR PPL `9,477 → 9,196`).
-- **Tool Calling compatível com OpenAI (`schipia-qwen-server` + `qw_constraint_*`)**: `POST /v1/chat/completions` com `tools`, `tool_choice`, `parallel_tool_calls`, `response_format` (`json_object`/`json_schema`), streaming SSE com cancelamento imediato e `cached_tokens`, template de chat `Qwen3`/`Qwen2.5` byte-a-byte igual ao Transformers e serviço `schipia-qwen.service`.
-- **Destaques acumulados (0.15–0.18.1)**: Gramática JSON RFC 8259, Scheduler Continuous Batching bit-a-bit idêntico (`qw_scheduler`), Radix Prefix Cache (`libschiptree`), Multi-LoRA em runtime, KV Cache `Q4`/`Q8`, até **160 camadas / 128K contexto**, GGUF zero-fricção (`qw_open`), `Q4P-HQ` e **GPU CUDA (FP32 + Tensor Cores `mma.sync`) / Vulkan 1.0** via `dlopen`.
-
-Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md), a referência técnica em [REFERENCE.md](REFERENCE.md), os benchmarks em [DESEMPENHO.md](DESEMPENHO.md), o guia de modelos em [MODELOS.md](MODELOS.md) e os 6 exemplos em C em [examples/README.md](examples/README.md).
+- **Paged KV Cache com Prefix Sharing físico e Copy-on-Write (CoW)**: blocos físicos FP16 de 16 tokens alocados sob demanda, índice hash FNV-64 em cadeia para compartilhamento zero-copy de prefixos entre slots concorrentes, refcount por página, CoW transparente na divergência e despejo LRU automático (`qw_enable_paged_kv`, `SCHIPIA_PAGED_KV=1`).
+- **Speculative Decoding exato**: aceleração sem perda de qualidade com modelo draft (`schipia-qwen spec TARGET DRAFT VOCAB TEXT [TOKENS] [K]`, `qw_spec_*`, e `--draft MODEL --k-draft K` no servidor), com verificação exata greedy/sampling (saída idêntica byte-a-byte ao alvo) e suporte a vocabulários da mesma família com padding distinto.
+- **Servidor OpenAI multi-slot concorrente**: `schipia-qwen-server --slots N` (até 32 slots simultâneos, padrão 4) com Continuous Batching (`qw_batch_forward`), Paged KV Cache automático, streaming SSE e tool calling restrito por JSON Schema por slot.
+- Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md) e benchmarks detalhados em [DESEMPENHO.md](DESEMPENHO.md).
 
 ## Instalação e atualização pelo APT (Debian 13 / amd64)
 

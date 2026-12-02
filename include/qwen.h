@@ -49,6 +49,17 @@ void qw_json_grammar_mask_logits(const qw_json_grammar *g,
 int qw_json_grammar_done(const qw_json_grammar *g);
 void qw_json_grammar_close(qw_json_grammar *g);
 int qw_enable_kv_cache(qw_model *model, const char *directory);
+int qw_enable_paged_kv(qw_model *model, size_t max_pages);
+void qw_paged_kv_stats(const qw_model *model, size_t *active_pages,
+                       size_t *shared_pages, size_t *prefix_hits,
+                       size_t *cow_splits);
+typedef struct qw_spec qw_spec;
+qw_spec *qw_spec_create(qw_model *target, qw_model *draft, unsigned k_draft);
+int qw_spec_prefill(qw_spec *sp, const uint32_t *tokens, size_t count);
+int qw_spec_step(qw_spec *sp, float temperature, uint64_t *rng,
+                 uint32_t *out_tokens, size_t *out_count);
+void qw_spec_stats(const qw_spec *sp, size_t *drafted, size_t *accepted);
+void qw_spec_close(qw_spec *sp);
 int qw_enable_moe_heat(qw_model *model, const char *path);
 void qw_close(qw_model *model);
 void qw_reset(qw_model *model);

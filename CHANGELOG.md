@@ -2,6 +2,11 @@
 
 Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
 
+## 0.19.0 (2026-12-01)
+- **Paged KV Cache com compartilhamento físico de prefixos e Copy-on-Write (`src/qwen_paged_kv.c`, `qw_enable_paged_kv`, `SCHIPIA_PAGED_KV=1`)**: páginas físicas de 16 tokens em `FP16` alocadas 100% sob demanda (zero reserva prévia de RAM), tabela hash de prefixos encadeados (estilo RadixAttention / vLLM Automatic Prefix Caching) com `refcount` e CoW automático entre slots concorrentes (`max_diff = 0.000e+00`, eviction LRU).
+- **Speculative Decoding com verificação exata (`src/qwen_speculative.c`, `qw_spec_*`, CLI `schipia-qwen spec` e `--draft MODEL` no servidor)**: gera `K` tokens no modelo draft e valida `[pending_tok, d_0..d_{k-1}]` em um único `qw_prefill_logits` no target (sem `qw_forward` extra), suportando vocabulários com padding diferente na mesma família (ex.: `Coder-1.5B` `151.936` → `Coder-7B` `152.064`) com saída 100% byte-a-byte idêntica em greedy e rejeição exata em amostragem.
+- **Servidor OpenAI multi-slot concorrente (`schipia-qwen-server --slots N`)**: pool de até 32 slots (`--slots 4` por padrão) com Paged KV ativado automaticamente, threads de I/O HTTP/SSE desacopladas e loop dedicado de Continuous Batching (`qw_batch_forward`) atendendo múltiplos clientes simultâneos com streaming SSE, tool calling restrito por JSON Schema e compartilhamento físico de prefixo (`prefill` 3,8× mais rápido nos clientes concorrentes).
+
 ## 0.18.3 (2026-12-01)
 - **Prefill `BF16` ~10× mais rápido (`6×16` BLIS em L1)**: novo `sct_matvec_rows_bf16_batch` / `sct_bf16_batch_avx2_raw` com painel transposto de 16 KiB em L1 e 12 acumuladores YMM (zero spill), levando o prefill de 512 tokens em 4 threads (`i7-9700`) de `11,7` para `114,1 tok/s` no `Coder 1.5B` e de `4,2` para `43,2 tok/s` no `Qwen3-4B`.
 - **Prefill `Q4P` +16% a +18% mais rápido (`prefill_panel_q4p_f32`)**: micro-kernel `6×16` AVX2 FMA em L1 sobre painel `Q4P` descompactado uma única vez por lote com ativações em FP32 (`Coder 1.5B`: `96,7 → 114,3 tok/s`; `Qwen3-4B`: `37,0 → 43,3 tok/s`; `Coder 7B`: `22,2 → 25,7 tok/s`), além de `q4p_quantize_x_i8` vetorizada em AVX2.
