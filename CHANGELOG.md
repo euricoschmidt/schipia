@@ -54,7 +54,7 @@ Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip
 ## 0.15.1 (2026-11-27)
 - **Kernels nativos AVX-512 VNNI (`vpdpbusd`)**: micro-kernel `4×4` em 32 registradores sem *spilling*, com dispatch automático em runtime (`sct_has_avx512_vnni()`).
 - **Tensor Cores em PTX puro (`sm_75+`)**: kernel `q4p_tc_m16n8k8` (`mma.sync.aligned.m16n8k8.row.col.f32.f16.f16.f32`) para lotes (`m >= 8`), alcançando `0,944 ms` para `m=32` (`0,0295 ms/tok`, 18,5× mais throughput/token vs FP32 na GTX 1650).
-- **Atenção causal em prefill com K/V contíguo pré-descompactado**: reduziu o prefill de 1.990 tokens no `subspace` de `55,37 s` para `50,49 s` (`58,30 s` total, 1,25× mais rápido que `llama.cpp` com metade da RAM).
+- **Atenção causal em prefill com K/V contíguo pré-descompactado**: reduziu o prefill de 1.990 tokens na máquina de testes de `55,37 s` para `50,49 s` (`58,30 s` total, 1,25× mais rápido que `llama.cpp` com metade da RAM).
 
 ## 0.15.0 (2026-11-26)
 - **Formato `Q4P` (`type=5`)**: blocos 4×4 intercalados + MSE + AVX2 `int8×int8` (`maddubs`) + fusão QKV/SwiGLU + região OpenMP única no decode.

@@ -5,9 +5,7 @@ central e recebe uma resposta documental, com a fonte e o contexto autorizado.
 Não precisa instalar o modelo no computador ou navegador de cada usuário.
 
 Os modelos Qwen de diálogo, busca e programação estão ativos na central pública
-com SchipIA 0.12.0. O laboratório do subspace continua separado, em
-`http://127.0.0.1:18093` naquele servidor, acessível pelo túnel descrito em
-[Modelos](MODELOS.md). Atualizar o pacote em uma instância própria não ativa
+com SchipIA 0.12.0. Veja [Modelos](MODELOS.md). Atualizar o pacote em uma instância própria não ativa
 os modelos automaticamente.
 
 ## Autenticação e contexto
@@ -107,10 +105,10 @@ título na interface. O `original_url` é a referência de origem do documento.
 ## Consultar os modelos disponíveis
 
 `GET /v1/models`, com a mesma chave, lista os modelos da instância e suas rotas.
-Exemplo no laboratório com túnel SSH aberto:
+Exemplo em uma instância local:
 
 ```sh
-BASE_URL=http://127.0.0.1:18093
+BASE_URL=http://127.0.0.1:8090
 curl --fail-with-body --silent --show-error \
   --config /caminho/privado/schipia.curl "$BASE_URL/v1/models"
 ```

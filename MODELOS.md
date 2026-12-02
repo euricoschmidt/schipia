@@ -116,27 +116,6 @@ atendimento anterior continua disponível.
 Após atualizar os manuais ou o modelo de busca, regenere o índice semântico.
 Uma execução interrompida pode ser retomada com o mesmo comando, base e modelo.
 
-## Acessar o laboratório no subspace
-
-Os quatro perfis estão instalados no laboratório permanente em
-`/srv/schipia-lab/0.12.0`, com serviço `schipia-lab-012.service` e estado
-separado em `/var/lib/schipia-lab-012`. A API escuta em `127.0.0.1:18093`
-no servidor. A instância reutiliza os modelos validados em
-`/srv/schipia-lab/0.11.0/trees`; preserve esse diretório ao fazer backup do laboratório.
-A central pública em `https://schipia.schip.com.br` já usa a versão 0.12.0 com
-Qwen3-4B, Coder-7B, Coder-1.5B e busca semântica. Ela mantém seus próprios modelos
-em `/srv/schipia-models/qwen-0.12.0`, índice, base e memória de produção.
-
-Para testar de um computador com acesso SSH autorizado:
-
-```sh
-ssh -N -L 18093:127.0.0.1:18093 root@subspace
-```
-
-Mantenha o túnel aberto e, em outro terminal, use
-`BASE_URL=http://127.0.0.1:18093`. As chamadas ainda exigem uma chave autorizada
-do aplicativo. Não copie credenciais para código público nem para o navegador.
-
 ## Usar os modelos
 
 - `GET /v1/models`: consultar os perfis disponíveis na instância.

@@ -37,8 +37,8 @@ sudo systemctl status schipia-helpdesk
 curl --fail http://127.0.0.1:8090/health
 ```
 
-Após alterar o cadastro, reinicie `schipia-helpdesk`. No subspace, as chaves
-estão nesse caminho e o inventário sem segredos está em
+Após alterar o cadastro, reinicie `schipia-helpdesk`. As chaves ficam nesse caminho e o
+inventário sem segredos, em
 `/etc/schipia/profiles.tsv`. A distribuição das chaves aos backends é feita
 pelo administrador.
 
@@ -47,7 +47,6 @@ pelo administrador.
 O serviço padrão escuta em `127.0.0.1:8090`. Configure seu proxy HTTPS para
 encaminhar as requisições e o cabeçalho `Authorization` a esse endereço,
 com limite de corpo de 32 KiB e timeout suficiente para a inferência.
-No subspace, Nginx e o certificado já atendem `schipia.schip.com.br`.
 
 O modelo de instruções e o vocabulário estão em
 `/usr/share/schipia/models/helpdesk160m/`; o serviço usa uma cópia gravável do
@@ -78,15 +77,6 @@ Configure cliente e proxy com timeout de 300 segundos como ponto de partida
 para contextos maiores em CPU e ajuste à carga. Um proxy de 25 segundos pode
 interromper a resposta antes de ela terminar. Verifique `GET /v1/models` autenticado antes
 de habilitar a programação no aplicativo.
-
-No subspace, mantenha `schipia-helpdesk.service` como central existente e
-`schipia-lab-012.service` como laboratório 0.12.0. O laboratório escuta somente em
-`127.0.0.1:18093`, usa `/var/lib/schipia-lab-012` para seu estado e mantém os
-arquivos em `/srv/schipia-lab/0.12.0`. Os modelos são reutilizados de
-`/srv/schipia-lab/0.11.0/trees`, separados do estado da central. Preserve também
-esse diretório no backup do laboratório. Não exponha essa porta publicamente nem
-compartilhe o diretório de memória com a central. A publicação pelo APT
-distribui o pacote; não promove o laboratório para produção.
 
 Após atualizar os manuais ou o modelo de busca, regenere o índice semântico
 da instância. Faça backup e pare a instância antes de alterar sua base ativa.

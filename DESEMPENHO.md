@@ -2,7 +2,7 @@
 
 ## Versão 0.15.0: formato `Q4P`, threads dinâmicas, KV cache persistente e GPU
 
-### CPU (`subspace`, Debian 13, Intel Core i7-9700, 8 núcleos, `Qwen3-4B-Instruct` em `Q4P` — 2,3 GiB)
+### CPU (máquina de testes, Debian 13, Intel Core i7-9700, 8 núcleos, `Qwen3-4B-Instruct` em `Q4P` — 2,3 GiB)
 
 Medições de 26/11/2026 com prompt de 84 tokens e geração de 48 tokens:
 
@@ -15,7 +15,7 @@ Medições de 26/11/2026 com prompt de 84 tokens e geração de 48 tokens:
 
 Em servidores com ≥ 6 núcleos, `sct_auto_threads()` reserva automaticamente 2 núcleos para o sistema operacional e proxy HTTP, evitando contenção nas barreiras OpenMP e mantendo o ponto ótimo de prefill e decode.
 
-### Comparação no `subspace` (511 e 1.990 tokens de prompt + 64 gerados)
+### Comparação na máquina de testes (511 e 1.990 tokens de prompt + 64 gerados)
 
 Medições de 26/11/2026 com `schipia 0.15.0` (`auto` = 6 threads em Intel Core i7-9700, modelos `Q4P`/`Q4`) frente às medições anteriores da `0.12.0` (`Q8`, 4t) e do `llama.cpp` (`Q8`, 4t) na mesma máquina.
 
@@ -63,7 +63,7 @@ Atualize pelo APT e mantenha os modelos existentes. O processamento dos prompts
 Qwen foi otimizado automaticamente nas CPUs AVX2/FMA compatíveis. As demais
 CPUs continuam usando o caminho compatível. Não é necessário mudar a API.
 
-Medições de 16/11/2026 no subspace: Debian 13, Core i7-9700, quatro núcleos,
+Medições de 16/11/2026 na máquina de testes: Debian 13, Core i7-9700, quatro núcleos,
 três repetições por caso. Comparação com a 0.11.0 do laboratório, com os mesmos
 modelos e pesos. O tempo de prompt exclui a geração; os ciclos incluem a execução
 completa. Foram gerados 64 tokens; embedding não gera texto.
@@ -101,7 +101,7 @@ a central pública também usa Qwen na versão 0.12.0, com base e estado própri
 
 ## Helpdesk e programação na versão 0.10.0
 
-Resultados do laboratório no subspace, Core i7-9700, Debian 13 / amd64,
+Resultados do laboratório na máquina de testes, Core i7-9700, Debian 13 / amd64,
 quatro threads de CPU. Qwen3-4B-Instruct-2507 em Q8 para diálogo e
 Qwen2.5-Coder-7B-Instruct em Q4 para programação. Os testes usaram o pacote
 0.10.0 instalado. A nova geração permanece no laboratório.

@@ -8,8 +8,8 @@ A instalação e o uso não exigem Python, PyTorch ou programas em C++.
 ## Instalar os modelos
 
 Reserve espaço para os pesos baixados e para os modelos convertidos. Os quatro
-perfis completos exigem dezenas de GB durante a instalação. O laboratório no
-subspace usa CPU; respostas longas podem levar dezenas de segundos.
+perfis completos exigem dezenas de GB durante a instalação. O servidor de
+referência usa CPU; respostas longas podem levar dezenas de segundos.
 
 ```sh
 sudo schipia-models install qwen3 /var/lib/schipia-models

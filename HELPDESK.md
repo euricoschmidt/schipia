@@ -71,11 +71,10 @@ respostas em português, usando fontes autorizadas e o histórico recente,
 e um modelo de busca por significado para encontrar manuais relacionados.
 Confira as fontes: a geração pode errar e depende de manuais atualizados.
 
-Esses modelos e os dois perfis de programação estão ativos no **laboratório
-do subspace**. A central pública mantém o perfil anterior. A instalação do
+Esses modelos e os dois perfis de programação estão em avaliação. A central pública mantém o perfil anterior. A instalação do
 pacote não troca o atendimento automaticamente. Consulte [Modelos](MODELOS.md)
-para acesso e [API](API.md) para integrar respostas e programação. No laboratório,
-aguarde a conclusão: a geração em CPU pode levar dezenas de segundos.
+para os perfis e [API](API.md) para integrar respostas e programação.
+Aguarde a conclusão: a geração em CPU pode levar dezenas de segundos.
 
 ## Aplicativos cobertos
 
