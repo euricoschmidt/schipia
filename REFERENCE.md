@@ -77,7 +77,7 @@ streaming sem buffer e `/health` aberto. A chave não é repassada ao servidor.
 - **Kernels nativos AVX-512 VNNI (`vpdpbusd`)**: micro-kernel `4×4` sem *register spilling* em 32 registradores vetoriais com detecção automática em runtime (`sct_has_avx512_vnni()`), mantendo compatibilidade total com `-march=x86-64`.
 - **Tensor Cores em PTX puro (`sm_75+`)**: kernel `q4p_tc_m16n8k8` (`mma.sync.aligned.m16n8k8.row.col.f32.f16.f16.f32`) ativado automaticamente em lotes (`m >= 8`) sobre `Q4P`, entregando até **18,5× mais throughput por token** no prefill em GPU sem precisar de CUDA Toolkit.
 - **Suporte a modelos 70B/72B e 235B (>64 camadas)**: cabeçalho v3 retrocompatível com até **128 camadas** e **2.048 tensores** (mantendo v1/v2 intactos para modelos ≤64 camadas).
-- **Atenção causal em prefill com K/V contíguo pré-descompactado**: elimina conversões F16→F32 redundantes durante o prefill de contextos longos (-8,8% no tempo de prefill de 1.990 tokens na máquina de testes).
+- **Atenção causal em prefill com K/V contíguo pré-descompactado**: elimina conversões F16→F32 redundantes durante o prefill de contextos longos (-8,8% no tempo de prefill de 1.990 tokens no `subspace`).
 
 - **Formato `Q4P` (`type=5`) de alta velocidade**: blocos 4×4 intercalados com escala otimizada por MSE, multiplicação `int8×int8` (`_mm256_maddubs_epi16`), fusão de projeções (`QKV` e `Gate+Up+SwiGLU`), decode em região OpenMP única, `F16C` no KV cache e tabelas RoPE pré-calculadas.
 - **Execução nativa de modelos MoE gigantes (`qwen3_moe`, `qwen2_moe`) sem caber inteiros na RAM**:
@@ -115,7 +115,7 @@ escolhida é continuar histórias curtas. É um modelo causal geral; não recebe
 ajuste para histórias infantis nem instruções de chat. Exemplos podem repetir,
 errar ou perder coerência. A memória factual permanece separada dos pesos.
 
-Na máquina de testes, depois de instalar o pacote:
+No `root@subspace`, depois de instalar o pacote:
 
 ```sh
 model=/usr/share/schipia/models/tucano160m
@@ -191,7 +191,7 @@ schipia-pack --q4 "$model/model.sct_model" /var/tmp/tucano-q4/model.sct_model
 cp -r "$model/vocab.sct_tokens" /var/tmp/tucano-q4/
 ```
 
-No i7-9700 da máquina de testes:
+No i7-9700 (`root@subspace`):
 - **1 thread**: **128,0 tok/s**
 - **2 threads**: **234,9 tok/s**
 - **4 threads**: **340,6 tok/s** (supera os 318,9 tok/s do `llama.cpp Q4_K_M`)
@@ -349,9 +349,9 @@ devem permanecer imutáveis; não há validação criptográfica de todo o conte
 Verificação completa, sempre no servidor:
 
 ```sh
-/usr/libexec/schipia/run_checks.sh
-/usr/libexec/schipia/run_checks.sh --valgrind
-/usr/libexec/schipia/run_checks.sh --benchmarks
+ssh root@subspace /usr/libexec/schipia/run_checks.sh
+ssh root@subspace '/usr/libexec/schipia/run_checks.sh --valgrind'
+ssh root@subspace '/usr/libexec/schipia/run_checks.sh --benchmarks'
 ```
 
 `bench_engine` executa a CLI inspect em processos novos e mede inicialização
@@ -437,10 +437,10 @@ O benchmark mede um modelo sintético pequeno, checkpoint e reabertura quente;
 não representa desempenho de um LLM treinado nem cold start.
 
 ```sh
-/usr/libexec/schipia/test_transformer
-/usr/libexec/schipia/test_context.sh
-/usr/libexec/schipia/bench_transformer
-SCT_VALGRIND=1 /usr/libexec/schipia/test_context.sh
+ssh root@subspace /usr/libexec/schipia/test_transformer
+ssh root@subspace /usr/libexec/schipia/test_context.sh
+ssh root@subspace /usr/libexec/schipia/bench_transformer
+ssh root@subspace 'SCT_VALGRIND=1 /usr/libexec/schipia/test_context.sh'
 ```
 
 Referências: [RoPE](https://arxiv.org/abs/2104.09864),
@@ -480,9 +480,9 @@ overflow aritmético. Dimensões vazias são no-op. Chamadas SIMD explícitas
 devolvem ENOTSUP em hardware incompatível, inclusive para entradas vazias.
 
 ```sh
-/usr/libexec/schipia/test_kernels
-/usr/libexec/schipia/bench_kernels
-valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --error-exitcode=99 /usr/libexec/schipia/test_kernels
+ssh root@subspace /usr/libexec/schipia/test_kernels
+ssh root@subspace /usr/libexec/schipia/bench_kernels
+ssh root@subspace 'valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --error-exitcode=99 /usr/libexec/schipia/test_kernels'
 ```
 
 Os testes usam referência independente double compilada sem fast-math,
@@ -577,13 +577,14 @@ make examples
 make check
 # Instruções completas em INSTALL.md.
 ```sh
-sudo dpkg -i dist/schipia-phase5_0.5.0_amd64.deb
-/usr/libexec/schipia/test_store
-/usr/libexec/schipia/test_tokenizer
-/usr/libexec/schipia/test_converters.sh
-/usr/libexec/schipia/bench_store 20000
-/usr/libexec/schipia/bench_tokenizer
-valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --trace-children=yes --error-exitcode=99 /usr/libexec/schipia/test_store
+scp dist/schipia-phase5_0.5.0_amd64.deb root@subspace:/tmp/
+ssh root@subspace 'dpkg -i /tmp/schipia-phase5_0.5.0_amd64.deb'
+ssh root@subspace /usr/libexec/schipia/test_store
+ssh root@subspace /usr/libexec/schipia/test_tokenizer
+ssh root@subspace /usr/libexec/schipia/test_converters.sh
+ssh root@subspace '/usr/libexec/schipia/bench_store 20000'
+ssh root@subspace /usr/libexec/schipia/bench_tokenizer
+ssh root@subspace 'valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --trace-children=yes --error-exitcode=99 /usr/libexec/schipia/test_store'
 ```
 
 O `.deb` depende de `libschiptree (>= 1.0.0+schip3)` e

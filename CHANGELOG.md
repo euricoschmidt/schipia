@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip.com.br`) e no kit público.
 
+## 0.20.0 (2026-12-02)
+- **Paged KV Cache persistente via `libschiptree` com demand-load O(log N) e Pinning (`qw_paged_kv_pin_prefix`, `qw_paged_kv_save`, `qw_paged_kv_load`, `--kv-cache-dir DIR`)**: páginas físicas seladas de 16 tokens são indexadas diretamente em árvore `Tschiptree` (`paged_kv.sct` + `paged_kv.bin` alinhado a 4 KB) com carregamento sob demanda em `O(log N)` na primeira requisição pós-restart (`prefill` **5,4× mais rápido**, `0,38s → 0,07s` em `Coder-1.5B`), persistência incremental (grava apenas páginas novas) e pinning anti-LRU para prefixos de sistema e ferramentas.
+- **Prompt-Lookup / N-gram Speculative Decoding (`qw_spec_create_ngram`, `schipia-qwen spec-ngram`, `--spec-ngram K`)**: aceleração especulativa com zero modelo extra usando histórico de n-gramas do prompt e saída, com verificação exata greedy e por amostragem (`100%` byte-a-byte idêntico ao decode normal).
+- **Reasoning Parser OpenAI (`--reasoning-parser auto|qwen3|ergo|none`)**: separa automaticamente blocos `<think>...</think>` em `reasoning_content` vs `content` tanto em respostas JSON quanto em streaming SSE (`delta.reasoning_content`), mantendo compatibilidade direta com agentes de código.
+- **Atenção Híbrida SWA + NoPE (`qw_set_swa`, `--swa WINDOW[:PATTERN]`)**: suporte a Sliding Window Attention com camadas globais NoPE (padrão híbrido `3:1` estilo Ergo/Gemma 3) em `qw_forward`, `qw_prefill` e `qw_batch_forward` (`diff = 0,00e+00`).
+- **MXFP4 (OCP Microscaling E2M1 + E8M0) e Primitivas MoE de nova geração (`qw_quantize_tree_mxfp4`, `schipia-qwen quantize-mxfp4`, `qw_moe_select_topk_ex`)**: formato nativo `type=6` (17 bytes/32 pesos = `4,25` bits/peso) com quantização seletiva em MoE (routed experts em MXFP4; atenção, `shared_expert` e `lm_head` em Q8), além de roteador Sigmoid + bias, ativação $\text{ReLU}^2$ não-gated, `expert_norm` opcional e `first_k_dense`.
+
 ## 0.19.0 (2026-12-01)
 - **Paged KV Cache com compartilhamento físico de prefixos e Copy-on-Write (`src/qwen_paged_kv.c`, `qw_enable_paged_kv`, `SCHIPIA_PAGED_KV=1`)**: páginas físicas de 16 tokens em `FP16` alocadas 100% sob demanda (zero reserva prévia de RAM), tabela hash de prefixos encadeados (estilo RadixAttention / vLLM Automatic Prefix Caching) com `refcount` e CoW automático entre slots concorrentes (`max_diff = 0.000e+00`, eviction LRU).
 - **Speculative Decoding com verificação exata (`src/qwen_speculative.c`, `qw_spec_*`, CLI `schipia-qwen spec` e `--draft MODEL` no servidor)**: gera `K` tokens no modelo draft e valida `[pending_tok, d_0..d_{k-1}]` em um único `qw_prefill_logits` no target (sem `qw_forward` extra), suportando vocabulários com padding diferente na mesma família (ex.: `Coder-1.5B` `151.936` → `Coder-7B` `152.064`) com saída 100% byte-a-byte idêntica em greedy e rejeição exata em amostragem.
@@ -54,7 +61,7 @@ Todas as mudanças relevantes publicadas no repositório APT (`https://deb.schip
 ## 0.15.1 (2026-11-27)
 - **Kernels nativos AVX-512 VNNI (`vpdpbusd`)**: micro-kernel `4×4` em 32 registradores sem *spilling*, com dispatch automático em runtime (`sct_has_avx512_vnni()`).
 - **Tensor Cores em PTX puro (`sm_75+`)**: kernel `q4p_tc_m16n8k8` (`mma.sync.aligned.m16n8k8.row.col.f32.f16.f16.f32`) para lotes (`m >= 8`), alcançando `0,944 ms` para `m=32` (`0,0295 ms/tok`, 18,5× mais throughput/token vs FP32 na GTX 1650).
-- **Atenção causal em prefill com K/V contíguo pré-descompactado**: reduziu o prefill de 1.990 tokens na máquina de testes de `55,37 s` para `50,49 s` (`58,30 s` total, 1,25× mais rápido que `llama.cpp` com metade da RAM).
+- **Atenção causal em prefill com K/V contíguo pré-descompactado**: reduziu o prefill de 1.990 tokens no `subspace` de `55,37 s` para `50,49 s` (`58,30 s` total, 1,25× mais rápido que `llama.cpp` com metade da RAM).
 
 ## 0.15.0 (2026-11-26)
 - **Formato `Q4P` (`type=5`)**: blocos 4×4 intercalados + MSE + AVX2 `int8×int8` (`maddubs`) + fusão QKV/SwiGLU + região OpenMP única no decode.

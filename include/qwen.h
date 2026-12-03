@@ -16,6 +16,7 @@ int qw_pack_tree(const char *source, const char *destination);
 int qw_quantize_tree_q4(const char *source, const char *destination);
 int qw_quantize_tree_q4p(const char *source, const char *destination);
 int qw_quantize_tree_q4p_hq(const char *source, const char *destination);
+int qw_quantize_tree_mxfp4(const char *source, const char *destination);
 int qw_verify_tree(const char *path);
 /* Compatibility fingerprint for semantic indexes, not an authenticity hash. */
 uint64_t qw_signature(const char *path);
@@ -50,11 +51,18 @@ int qw_json_grammar_done(const qw_json_grammar *g);
 void qw_json_grammar_close(qw_json_grammar *g);
 int qw_enable_kv_cache(qw_model *model, const char *directory);
 int qw_enable_paged_kv(qw_model *model, size_t max_pages);
+int qw_paged_kv_pin_prefix(qw_model *model, unsigned tokens);
+int qw_paged_kv_save(const qw_model *model, const char *path);
+int qw_paged_kv_load(qw_model *model, const char *path);
 void qw_paged_kv_stats(const qw_model *model, size_t *active_pages,
                        size_t *shared_pages, size_t *prefix_hits,
                        size_t *cow_splits);
+/* Hybrid Sliding Window Attention (SWA) + NoPE (pattern=4 => 3 SWA + 1 Global NoPE). */
+void qw_set_swa(qw_model *model, unsigned window, unsigned pattern);
 typedef struct qw_spec qw_spec;
 qw_spec *qw_spec_create(qw_model *target, qw_model *draft, unsigned k_draft);
+qw_spec *qw_spec_create_ngram(qw_model *target, unsigned k_draft,
+                              unsigned ngram_max);
 int qw_spec_prefill(qw_spec *sp, const uint32_t *tokens, size_t count);
 int qw_spec_step(qw_spec *sp, float temperature, uint64_t *rng,
                  uint32_t *out_tokens, size_t *out_count);

@@ -1,13 +1,15 @@
 # schipia: distribuição binária
 
-Versão **0.19.0**. Este repositório contém os pacotes, suas dependências Schip,
+Versão **0.20.0**. Este repositório contém os pacotes, suas dependências Schip,
 headers, documentação e exemplos. Nenhum checkout privado é necessário.
 
-### Destaques da versão 0.19.0
+### Destaques da versão 0.20.0
 
-- **Paged KV Cache com Prefix Sharing físico e Copy-on-Write (CoW)**: blocos físicos FP16 de 16 tokens alocados sob demanda, índice hash FNV-64 em cadeia para compartilhamento zero-copy de prefixos entre slots concorrentes, refcount por página, CoW transparente na divergência e despejo LRU automático (`qw_enable_paged_kv`, `SCHIPIA_PAGED_KV=1`).
-- **Speculative Decoding exato**: aceleração sem perda de qualidade com modelo draft (`schipia-qwen spec TARGET DRAFT VOCAB TEXT [TOKENS] [K]`, `qw_spec_*`, e `--draft MODEL --k-draft K` no servidor), com verificação exata greedy/sampling (saída idêntica byte-a-byte ao alvo) e suporte a vocabulários da mesma família com padding distinto.
-- **Servidor OpenAI multi-slot concorrente**: `schipia-qwen-server --slots N` (até 32 slots simultâneos, padrão 4) com Continuous Batching (`qw_batch_forward`), Paged KV Cache automático, streaming SSE e tool calling restrito por JSON Schema por slot.
+- **Paged KV Cache persistente via `libschiptree` + Pinning**: páginas físicas FP16 de 16 tokens indexadas em árvore `Tschiptree` (`paged_kv.sct` + `paged_kv.bin` alinhado a 4 KB) com carregamento sob demanda `O(log N)` pós-restart (`prefill` 5,4× mais rápido no `Coder-1.5B`), persistência incremental e pinning anti-LRU (`qw_paged_kv_pin_prefix`, `qw_paged_kv_save`, `qw_paged_kv_load`, `--kv-cache-dir DIR`).
+- **Prompt-Lookup / N-gram Speculative Decoding**: aceleração especulativa com zero modelo extra (`qw_spec_create_ngram`, `schipia-qwen spec-ngram`, `--spec-ngram K`) e saída 100% byte-a-byte idêntica ao decode normal.
+- **Reasoning Parser OpenAI (`reasoning_content`)**: separa automaticamente `<think>...</think>` em `reasoning_content` vs `content` no JSON e SSE (`--reasoning-parser auto|qwen3|ergo|none`).
+- **Atenção Híbrida SWA + NoPE**: suporte a Sliding Window Attention com camadas globais NoPE (padrão híbrido `3:1`) em `qw_forward`, `qw_prefill` e `qw_batch_forward` (`qw_set_swa`, `--swa WINDOW[:PATTERN]`).
+- **MXFP4 (OCP Microscaling E2M1 + E8M0) e Primitivas MoE de nova geração**: formato `4,25` bits/peso com quantização seletiva em MoE (`qw_quantize_tree_mxfp4`, `schipia-qwen quantize-mxfp4`), roteador Sigmoid + bias, ativação $\text{ReLU}^2$ não-gated, `expert_norm` opcional e `first_k_dense`.
 - Veja o histórico completo em [CHANGELOG.md](CHANGELOG.md) e benchmarks detalhados em [DESEMPENHO.md](DESEMPENHO.md).
 
 ## Instalação e atualização pelo APT (Debian 13 / amd64)
