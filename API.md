@@ -1,265 +1,141 @@
-# API de ajuda e programação — SchipIA 0.12.0
+# Referência da API C — SchipIA 0.20.0
 
-Base: **https://schipia.schip.com.br**. O aplicativo envia a dúvida para essa
-central e recebe uma resposta documental, com a fonte e o contexto autorizado.
-Não precisa instalar o modelo no computador ou navegador de cada usuário.
+Os cabeçalhos públicos ficam em `include/` neste kit (ou em `/usr/include/schip` quando instalado via `schipia-dev`).
 
-Os modelos Qwen de diálogo, busca e programação estão ativos na central pública
-com SchipIA 0.12.0. Veja [Modelos](MODELOS.md). Atualizar o pacote em uma instância própria não ativa
-os modelos automaticamente.
+## Compilação de aplicações em C
 
-## Autenticação e contexto
-
-Solicite ao administrador uma chave para seu aplicativo, versões, perfil e
-organização. Todas as rotas `/v1/helpdesk/*` e `/v1/models` exigem:
-
-```http
-Authorization: Bearer CHAVE_DA_INTEGRACAO
-Content-Type: application/json
-```
-
-Guarde a chave no **backend**. A interface do seu aplicativo chama seu próprio
-backend; ele autentica o usuário e consulta a central. Escolha a chave de acordo
-com os privilégios reais desse usuário. O corpo da requisição não concede
-perfil administrativo nem troca a organização da chave.
-
-O backend fornece `user_id` a partir da sessão autenticada: a central confia
-nessa identificação, não autentica os usuários finais do seu aplicativo.
-Não aceite um `user_id` arbitrário enviado pelo navegador. Para usar a página
-da central diretamente, utilize uma chave pessoal autorizada para esse fim.
-
-Todos os POSTs deste guia recebem o contexto:
-
-| Campo | Exemplo | Utilização |
-|---|---|---|
-| `application` | `schipsave` | Aplicativo autorizado pela chave |
-| `version` | `0.40.3` | Versão funcional, cadastrada na central |
-| `screen` | `geral` | Tela ou área na qual o usuário está |
-| `user_id` | `usuario-42` | Identificador estável da sessão autenticada |
-
-Use identificadores com letras ASCII, números ou `_.:+-~`, sem espaços.
-Consulte os aplicativos e telas em [HELPDESK.md](HELPDESK.md). O catálogo
-completo está em `/usr/share/schipia/helpdesk/catalog.tsv` no servidor.
-Não acrescente `role` ou `tenant` ao corpo: a chave já define esses valores.
-
-## Perguntar
-
-`POST /v1/helpdesk/answer`:
-
-```json
-{
-  "application": "schipsave",
-  "version": "0.40.3",
-  "screen": "geral",
-  "user_id": "usuario-42",
-  "question": "Como verificar um backup?",
-  "history": []
-}
-```
-
-`history` é opcional e aceita até oito mensagens, com `role` (`user` ou
-`assistant`) e `content`. O modelo usa o histórico recente que couber no contexto
-para esclarecer perguntas e manter a continuidade. Não conte com memória
-automática de sessão pelo `user_id`:
-envie o contexto necessário a cada pergunta. Ao trocar aplicativo, versão ou
-tela, reinicie o histórico exibido pela sua interface.
-
-Exemplo para o backend, com a chave em um arquivo privado do curl:
+Usando o kit local:
 
 ```sh
-# /caminho/privado/schipia.curl, permissão 0600:
-# header = "Authorization: Bearer SUBSTITUA_PELA_CHAVE"
-curl --fail-with-body --silent --show-error \
-  --config /caminho/privado/schipia.curl \
-  --header 'Content-Type: application/json' \
-  --data '{"application":"schipsave","version":"0.40.3","screen":"geral","user_id":"usuario-42","question":"Como verificar um backup?","history":[]}' \
-  https://schipia.schip.com.br/v1/helpdesk/answer
+cc -O2 meu_app.c -Iinclude -Llib -Wl,-rpath,'$ORIGIN/lib' \
+   -lschipia -lschiptree -lschipbase -lm -lpthread -o meu_app
 ```
 
-Trate os campos da resposta assim:
-
-| Campo | O que fazer |
-|---|---|
-| `status` | `answered`: exiba a resposta; `not_found`: peça detalhes ou encaminhe ao suporte |
-| `answer` | Texto em português; renderize Markdown com HTML desabilitado ou sanitizado, destacando blocos de código |
-| `sources` | Lista com `id`, `title`, `url`, `original_url`, `application`, `version` |
-| `dialogue_id` | Guarde junto da pergunta para enviar sua avaliação |
-| `retained` | `false` indica que a conversa não foi retida para aprendizado |
-| `model_assisted` | Indica participação do modelo na seleção ou geração da resposta |
-| `learned_alias` | Indica uso de uma associação ensinada por avaliação positiva |
-| `answer_mode` | `grounded_document`: trecho documental; `grounded_generation`: resposta elaborada a partir das fontes autorizadas |
-| `finish_reason` | Quando presente, `stop`: conclusão; `length`: limite atingido, resposta possivelmente incompleta |
-| `learning_candidate_id` | Quando presente e positivo, identifica uma contribuição pendente de revisão |
-| `elapsed_ms` | Tempo de atendimento no serviço, sem a rede do cliente |
-
-Não execute automaticamente comandos retornados no texto. A API orienta o
-usuário a operar o aplicativo; não executa operações nele.
-
-Para abrir uma fonte, faça um GET autenticado no `url` relativo retornado,
-sempre na mesma base da central. Exemplos de rotas:
-`/v1/helpdesk/source/ID_DOCUMENTAL` e `/v1/helpdesk/knowledge/ID_NUMERICO`.
-O retorno inclui `text`. A primeira rota também traz `title` e `original_url`;
-a segunda traz os campos da contribuição aprovada. Use o texto citado e o
-título na interface. O `original_url` é a referência de origem do documento.
-
-## Consultar os modelos disponíveis
-
-`GET /v1/models`, com a mesma chave, lista os modelos da instância e suas rotas.
-Exemplo em uma instância local:
+Com `schipia-dev` instalado via APT:
 
 ```sh
-BASE_URL=http://127.0.0.1:8090
-curl --fail-with-body --silent --show-error \
-  --config /caminho/privado/schipia.curl "$BASE_URL/v1/models"
+cc -O2 meu_app.c $(pkg-config --cflags --libs schipia) -o meu_app
 ```
 
-Os IDs são `schipia-helpdesk` (Qwen3-4B), `schipia-coder` (Coder-7B) e
-`schipia-coder-fast` (Coder-1.5B), conforme os modelos instalados e ativados.
-Sem os novos modelos ativos, a lista fica vazia. O modelo
-de embeddings é usado pela busca, sem uma rota pública própria neste serviço.
+---
 
-## Pedir ajuda de programação
+## 1. Modelo, Importação e Quantização (`qwen.h`)
 
-`POST /v1/helpdesk/code` aceita o mesmo contexto, autenticação e histórico:
+```c
+#include <qwen.h>
 
-```json
-{
-  "application": "schipsave",
-  "version": "0.40.3",
-  "screen": "geral",
-  "user_id": "usuario-42",
-  "model": "schipia-coder",
-  "question": "Escreva uma função C11 que calcule o MDC e explique os casos com zero.",
-  "history": []
-}
+/* Importação de formatos externos */
+int qw_import(const char *source_dir, const char *destination, int bits);
+int qw_import_gguf(const char *gguf_path, const char *destination, int bits);
+int qw_tokenizer_import(const char *tokenizer_json, const char *output);
+
+/* Empacotamento em árvore indexada e quantização */
+int qw_pack_tree(const char *source, const char *destination);
+int qw_quantize_tree_q4(const char *source, const char *destination);
+int qw_quantize_tree_q4p(const char *source, const char *destination);
+int qw_quantize_tree_q4p_hq(const char *source, const char *destination);
+int qw_quantize_tree_mxfp4(const char *source, const char *destination);
+int qw_verify_tree(const char *path);
+uint64_t qw_signature(const char *path);
 ```
 
-Use `schipia-coder` para o modelo de 7B e `schipia-coder-fast` para o de 1.5B.
-Sem `model`, o serviço usa o maior disponível; consulte `/v1/models` para
-conhecer a instalação. Um nome inválido retorna HTTP 400. Os identificadores
-de aplicativo, versão e tela precisam continuar autorizados pela chave.
+### Ciclo de vida e inferência
 
-Salve o corpo acima como `pergunta.json` no backend e envie:
+```c
+qw_model *qw_open(const char *path, unsigned context);
+qw_model *qw_fork_slot(const qw_model *base, unsigned context);
+void      qw_close(qw_model *model);
+void      qw_reset(qw_model *model);
+void      qw_truncate(qw_model *model, unsigned position);
 
-```sh
-curl --fail-with-body --silent --show-error --max-time 300 \
-  --config /caminho/privado/schipia.curl \
-  --header 'Content-Type: application/json' --data-binary @pergunta.json \
-  "$BASE_URL/v1/helpdesk/code"
+unsigned qw_dimension(const qw_model *model);
+unsigned qw_vocabulary(const qw_model *model);
+unsigned qw_position(const qw_model *model);
+unsigned qw_cached_tokens(const qw_model *model);
+
+int qw_forward(qw_model *model, uint32_t token, int compute_logits);
+int qw_prefill(qw_model *model, const uint32_t *tokens, size_t count, int compute_logits);
+int qw_prefill_cached(qw_model *model, const uint32_t *tokens, size_t count, int compute_logits);
+int qw_prefill_logits(qw_model *model, const uint32_t *tokens, size_t count, float *out_logits);
+int qw_batch_forward(qw_model **slots, const uint32_t *tokens, size_t n_slots, int compute_logits);
+
+const float *qw_logits(const qw_model *model);
+const float *qw_embedding(const qw_model *model);
 ```
 
-Exemplo ilustrativo de resposta:
+### Paged KV Cache, Pinning, Persistência e SWA + NoPE
 
-```json
-{
-  "status": "answered",
-  "model": "schipia-coder",
-  "answer_mode": "code_generation",
-  "answer": "Segue uma sugestão em C11...",
-  "sources": [],
-  "executed": false,
-  "finish_reason": "stop",
-  "elapsed_ms": 16000
-}
+```c
+int  qw_enable_paged_kv(qw_model *model, size_t max_pages);
+int  qw_paged_kv_pin_prefix(qw_model *model, unsigned tokens);
+int  qw_paged_kv_save(const qw_model *model, const char *dir);
+int  qw_paged_kv_load(qw_model *model, const char *dir);
+void qw_paged_kv_stats(const qw_model *model, size_t *active_pages,
+                       size_t *shared_pages, size_t *prefix_hits,
+                       size_t *cow_splits);
+
+/* Atenção híbrida Sliding Window + NoPE (ex.: window=512, pattern=4 => 3 SWA + 1 global NoPE) */
+void qw_set_swa(qw_model *model, unsigned window, unsigned pattern);
 ```
 
-Renderize `answer` como Markdown seguro, com destaque para blocos de código.
-O código é uma sugestão: **a API não o executa nem altera o aplicativo**.
-Revise e teste antes de usar. `sources` fica vazio nesse atendimento; não o
-apresente como um procedimento confirmado pelo manual. `finish_reason=length`
-indica que o limite de geração foi atingido; confira se o código está completo.
+### Speculative Decoding (Draft Model e N-gram)
 
-## Avaliar a resposta
-
-`POST /v1/helpdesk/feedback`, pela mesma integração, com o mesmo contexto e
-usuário da pergunta:
-
-```json
-{"application":"schipsave","version":"0.40.3","screen":"geral","user_id":"usuario-42","id":123,"helpful":true}
+```c
+qw_spec *qw_spec_create(qw_model *target, qw_model *draft, unsigned k_draft);
+qw_spec *qw_spec_create_ngram(qw_model *target, unsigned k_draft, unsigned ngram_max);
+int      qw_spec_prefill(qw_spec *sp, const uint32_t *tokens, size_t count);
+int      qw_spec_step(qw_spec *sp, float temperature, uint64_t *rng,
+                      uint32_t *out_tokens, size_t *out_count);
+void     qw_spec_stats(const qw_spec *sp, size_t *drafted, size_t *accepted);
+void     qw_spec_close(qw_spec *sp);
 ```
 
-Substitua `123` pelo `dialogue_id` recebido. Use `false` para avaliação negativa.
-O retorno de sucesso tem `status=recorded`. Uma avaliação positiva de resposta
-documental associa a pergunta à fonte; uma negativa desativa a promoção.
-Na resposta gerada, uma avaliação positiva cria uma contribuição pendente,
-que exige revisão do curador antes de uso compartilhado. Respostas sem fonte não
-aceitam avaliação. Não envie avaliação quando `dialogue_id` for zero.
+### Multi-LoRA, Scheduler e Gramática JSON
 
-## Acrescentar conhecimento
+```c
+/* Multi-LoRA (target: 0=q, 1=k, 2=v, 3=o, 4=gate, 5=up, 6=down) */
+qw_lora *qw_lora_create(unsigned layers, unsigned rank, float alpha);
+int      qw_lora_set_layer(qw_lora *lora, unsigned layer, int target,
+                           const float *a, const float *b,
+                           unsigned in_dim, unsigned out_dim);
+void     qw_set_lora(qw_model *model, const qw_lora *lora);
+void     qw_lora_close(qw_lora *lora);
 
-Na pergunta enviada a `/v1/helpdesk/answer`, iniciar por `aprenda:` ou
-`guarde esta informação:` também cria uma sugestão pendente. O campo
-`learning_candidate_id` identifica o registro; a publicação da informação
-continua dependendo de revisão. Isso não retreina os pesos do modelo.
+/* Scheduler multi-slot com Continuous Batching */
+qw_scheduler *qw_scheduler_create(const qw_model *base, unsigned max_slots, unsigned context);
+int           qw_scheduler_generate(qw_scheduler *sched, const uint32_t *prompt,
+                                    size_t prompt_len, unsigned max_tokens,
+                                    uint32_t eos_token, uint32_t *out_tokens,
+                                    size_t *out_len);
+void          qw_scheduler_close(qw_scheduler *sched);
 
-`POST /v1/helpdesk/contributions`, com o contexto da informação:
-
-```json
-{
-  "application": "schipsave",
-  "version": "0.40.3",
-  "screen": "geral",
-  "user_id": "usuario-42",
-  "question": "Qual procedimento esta informação esclarece?",
-  "title": "Título do procedimento confirmado",
-  "text": "EXEMPLO: substitua este texto pela informação verificada no aplicativo antes de contribuir."
-}
+/* Gramática JSON estrita (RFC 8259) */
+qw_json_grammar *qw_json_grammar_create(const qw_tokenizer *tok);
+void             qw_json_grammar_reset(qw_json_grammar *g);
+int              qw_json_grammar_advance(qw_json_grammar *g, const char *piece, size_t len);
+void             qw_json_grammar_mask_logits(const qw_json_grammar *g,
+                                             const qw_tokenizer *tok,
+                                             float *logits, unsigned vocab);
+int              qw_json_grammar_done(const qw_json_grammar *g);
+void             qw_json_grammar_close(qw_json_grammar *g);
 ```
 
-O exemplo é um molde, não um fato para cadastrar. Envie procedimentos
-confirmados, sem senhas ou dados pessoais desnecessários. `text` aceita de 32
-a 4.095 bytes UTF-8; `title`, de 3 a 255 bytes. O retorno informa `id` e
-`status=pending`. Uma contribuição repetida do mesmo autor/contexto pode
-retornar o registro existente com `duplicate=true` e seu estado atual.
+### Tokenizador
 
-## Revisar contribuições
-
-Requer uma **chave de curador** para o aplicativo/versão e organização.
-`POST /v1/helpdesk/pending` recebe os quatro campos de contexto. A resposta
-tem `contributions`, com até uma pendência por chamada. Cada item inclui
-`id`, `title`, `application`, `version`, `screen`, `role`, `question`, `text`
-e `decision` (0 enquanto pendente). A listagem cobre o aplicativo/versão e
-organização consultados; confira a tela e o perfil do item antes de decidir.
-
-`POST /v1/helpdesk/review`:
-
-```json
-{"application":"schipsave","version":"0.40.3","screen":"geral","user_id":"curador-7","id":456,"decision":"approve"}
+```c
+qw_tokenizer *qw_tokenizer_open(const char *path);
+void          qw_tokenizer_close(qw_tokenizer *tokenizer);
+int           qw_encode(qw_tokenizer *tokenizer, const char *text, size_t length,
+                        uint32_t *tokens, size_t capacity, int special);
+const char   *qw_piece(qw_tokenizer *tokenizer, uint32_t token, size_t *length);
 ```
 
-Substitua `456` pelo ID da contribuição; use `reject` para rejeitar ou retirar
-uma informação já aprovada. A resposta informa `status=approved` ou `rejected`.
-Consulte novamente `/pending` para avançar para a próxima pendência.
+---
 
-A aprovação torna a contribuição consultável no aplicativo, versão, tela,
-perfil e organização originais. Ela não amplia permissões nem retreina pesos.
-O registro e as decisões sobrevivem ao reinício do serviço.
+## 2. Chat Templates e Tool Calling (`qwen_tools.h`)
 
-## Disponibilidade, erros e limites
+O cabeçalho `include/qwen_tools.h` fornece formatação de chat compatível com Qwen2.5/Qwen3, parsing de definições OpenAI `tools`, restrições por JSON Schema (`qw_constraint_tool_call`, `qw_constraint_response_format`) e seleção de tokens válidos (`qw_constraint_select`).
 
-`GET /health` é público e retorna `status=ready`, nome do serviço e versão.
+## 3. Exemplos prontos
 
-| HTTP | Tratamento pelo aplicativo |
-|---|---|
-| 200 | Leia `status`; `not_found` também usa HTTP 200 |
-| 400 | Corrija JSON, campos ou valores inválidos |
-| 401 | Chave ausente ou inválida |
-| 403 | Contexto, autoria ou privilégio não autorizado |
-| 404 | Rota ou fonte indisponível para essa chave |
-| 503 | Armazenamento ou atendimento indisponível; registre e tente depois |
-
-O corpo JSON tem limite de 32 KiB. Pergunta e conteúdo de cada mensagem de
-histórico aceitam até 2.047 bytes. Esta versão atende uma requisição por vez;
-mostre um estado de espera e impeça envios duplicados enquanto consulta.
-O modelo de instruções aumenta o tempo de consulta em relação à busca
-documental. Para verificar ou alterar o modo de operação, fale com o
-administrador da central.
-
-Em instâncias com os novos modelos, comece com **300 segundos** de timeout no
-cliente e no proxy para contextos maiores e ajuste à sua carga. O limite não
-garante que toda consulta termine nesse prazo. Mostre progresso e trate
-interrupções: a geração em CPU pode levar minutos. Uma integração
-antiga com timeout de 25 segundos pode precisar de ajuste antes de usar o laboratório.
-
-Veja [Administração](ADMINISTRACAO.md) para configurar credenciais, importar
-manuais, acompanhar a retenção e fazer backup.
+A pasta `examples/` deste kit contém programas completos prontos para compilar e executar com `make check`.

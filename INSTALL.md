@@ -73,7 +73,7 @@ cc app.c -o app $(pkg-config --cflags --libs libschipbase)
 - `include/` e `lib/`: SDK da mesma versão dos pacotes, para os exemplos locais.
 - `examples/` ou `exemplos/`: código de aplicação demonstrativo; a implementação das bibliotecas não é distribuída.
 - `release.json` e `SHA256SUMS`: versões e integridade dos arquivos entregues.
-- `REFERENCE.md`, `manual/` e `docs/`, quando presentes: referência de API e operação.
+- `USO.md`, `API.md`, `MODELOS.md` e `DESEMPENHO.md`: referência de uso, API e desempenho.
 
 Bibliotecas e aplicações com ABI incompatível devem ser atualizadas juntas.
 Recompile seus programas quando mudar o ABI. Reinicie processos que usam uma

@@ -1,156 +1,181 @@
-# Histórias, sessões e memória
+# Guia de Uso — SchipIA 0.20.0
 
-Para perguntar sobre seus aplicativos usando a SchipIA 0.12.0, consulte
-[HELPDESK.md](HELPDESK.md). Para integrar esse atendimento ao seu sistema,
-use [API.md](API.md). As instruções abaixo tratam da geração local no terminal.
+## 1. CLI `schipia-qwen`
 
-Prepare `MODEL` e `STATE` como descrito em [Instalação](INSTALACAO.md).
-O modelo fornecido continua textos em português. Comece com um trecho de
-história; ele não é um assistente treinado para obedecer instruções de chat.
-
-## Primeira história
+### Importação e preparação de modelos
 
 ```sh
-engine_run generate "$MODEL/model.sct_model" "$MODEL/vocab.sct_tokens" \
-  "$STATE/historia-ana" 1 --new \
-  --prompt 'Era uma vez uma menina chamada Ana que encontrou uma chave no jardim.' \
-  --tokens 64 --threads 4 --temp 0.7 --top-p 0.9 --top-k 40 \
-  --repeat-penalty 1.15 --seed 42
+# Importar de GGUF v3 (4=Q4, 5=Q4P, 8=Q8, 16=BF16)
+schipia-qwen import-gguf modelo.gguf modelo.qw 5
+
+# Importar de diretório Safetensors
+schipia-qwen import ./diretorio-hf modelo.qw 8
+
+# Importar vocabulário (tokenizer.json)
+schipia-qwen vocab tokenizer.json vocab.qw
+
+# Empacotar em formato de árvore indexada e verificar integridade
+schipia-qwen pack-tree modelo.qw modelo-tree
+schipia-qwen verify-tree modelo-tree
 ```
 
-A saída contém a continuação; não repete o prompt. As métricas aparecem na saída
-de erro. `--new` exige uma pasta de contexto que ainda não exista. Para outra
-história independente, escolha outro nome, como `historia-pedro`.
+### Quantização
 
-O número `1` identifica a sequência. `MODEL` aponta para o modelo; `STATE` guarda
-seus contextos. O limite do Tucano fornecido é **2048 tokens**, somando todos os
-prompts e as continuações da sequência. Tokens são partes de palavras, não uma
-contagem de palavras ou caracteres.
-
-## Continuar depois de fechar o programa
-
-Reutilize os mesmos caminhos e identificador, sem `--new` e sem repetir o prompt:
+Aceita origem em `BF16`, `FP32` ou `Q8`:
 
 ```sh
-engine_run generate "$MODEL/model.sct_model" "$MODEL/vocab.sct_tokens" \
-  "$STATE/historia-ana" 1 --tokens 32 --threads 4 \
-  --temp 0.7 --top-p 0.9 --top-k 40 --repeat-penalty 1.15 --seed 43
+schipia-qwen quantize-q4     modelo.qw modelo-q4
+schipia-qwen quantize-q4p    modelo.qw modelo-q4p       # recomendado para CPU
+schipia-qwen quantize-q4p-hq modelo.qw modelo-q4p-hq    # maior qualidade (camadas críticas em Q8)
+schipia-qwen quantize-mxfp4  modelo.qw modelo-mxfp4     # OCP Microscaling FP4 (4,25 bits/peso)
 ```
 
-O texto anterior permanece no contexto. As opções de geração devem ser
-informadas em cada chamada; não são preferências salvas automaticamente.
-A retomada preserva o contexto, mas não salva o estado do sorteador: dividir uma
-geração com amostragem em duas chamadas pode mudar o resultado.
-
-Para consultar quantos tokens já foram consumidos:
+### Inferência, JSON estruturado, Speculative Decoding e Embeddings
 
 ```sh
-engine_run inspect "$MODEL/model.sct_model" "$MODEL/vocab.sct_tokens" \
-  "$STATE/historia-ana" 1
+# Geração de texto
+schipia-qwen generate modelo-q4p vocab.qw "Explique o algoritmo de Dijkstra:" 128
+
+# Geração restrita a JSON válido (RFC 8259)
+schipia-qwen generate-json modelo-q4p vocab.qw "Retorne um JSON com 3 capitais:" 128
+
+# Speculative Decoding sem modelo extra (prompt-lookup / n-gram)
+schipia-qwen spec-ngram modelo-q4p vocab.qw "Refatore esta função C..." 128 4
+
+# Speculative Decoding com modelo draft dedicado
+schipia-qwen spec modelo-7b-q4p modelo-1.5b-q4p vocab.qw "Prompt..." 128 4
+
+# Perplexidade em arquivo de texto
+schipia-qwen ppl modelo-q4p vocab.qw texto.txt 512
+
+# Embeddings e tokenização
+schipia-qwen embed modelo-embed vocab.qw "Texto para vetorização"
+schipia-qwen tokenize vocab.qw "Olá mundo"
 ```
 
-Outra sequência no mesmo diretório pode ser criada com `--new-sequence`, um ID
-ainda não usado e um novo prompt. Ela tem seu próprio histórico, mas compartilha
-o diretório de dados. Use um processo por diretório de contexto de cada vez.
+---
 
-## Modo interativo
+## 2. Servidor OpenAI (`schipia-qwen-server`)
+
+### Inicialização
 
 ```sh
-engine_run interactive "$MODEL/model.sct_model" "$MODEL/vocab.sct_tokens" \
-  "$STATE/interativo" 1 --new --tokens 32 --threads 4 \
-  --temp 0.7 --top-p 0.9 --repeat-penalty 1.15
+schipia-qwen-server MODELO VOCAB \
+  --host 127.0.0.1 \
+  --port 8080 \
+  --threads 4 \
+  --context 8192 \
+  --family qwen3 \
+  --name meu-modelo \
+  --slots 4 \
+  --reasoning-parser auto \
+  --kv-cache-dir /var/lib/schipia-qwen/kv-cache
 ```
 
-Digite um prefixo de história e pressione Enter. Cada nova linha acrescenta texto
-à sequência; não inicia uma história independente. Comandos disponíveis:
+### Opções disponíveis
 
-| Comando | Uso |
-|---|---|
-| `:state` | Mostrar o estado da sequência. |
-| `:generate` | Continuar sem acrescentar outro prompt. |
-| `:quit` | Encerrar a sessão. |
+| Flag | Padrão | Descrição |
+|---|---|---|
+| `--host ADDR` | `127.0.0.1` | Endereço de escuta HTTP |
+| `--port PORT` | `8080` | Porta HTTP |
+| `--threads N` | automático | Número de threads de inferência |
+| `--context N` | `8192` | Comprimento máximo de contexto por slot (até `131072`) |
+| `--family qwen3\|qwen2.5` | `qwen3` | Template de chat e formato de ferramentas |
+| `--name NAME` | `schipia-qwen` | Identificador retornado em `/v1/models` e nas respostas |
+| `--slots N` | `4` | Número de slots concorrentes (`1` a `32`; `>1` ativa Continuous Batching + Paged KV) |
+| `--draft MODELO` | desligado | Modelo draft para Speculative Decoding exato |
+| `--k-draft K` | `4` | Tokens propostos por passo no Speculative Decoding |
+| `--spec-ngram K` | desligado | Speculative Decoding prompt-lookup / n-gram sem modelo extra |
+| `--reasoning-parser MODE` | `auto` | `auto`, `qwen3`, `ergo` ou `none` (separa `<think>...</think>` em `reasoning_content`) |
+| `--kv-cache-dir DIR` | desligado | Diretório persistente (`libschiptree`) para páginas Paged KV entre reinícios |
+| `--swa WINDOW[:PATTERN]` | desligado | Atenção Híbrida Sliding Window + NoPE (ex.: `512:4` = 3 SWA + 1 global NoPE) |
 
-Para reabrir a mesma sessão, execute novamente sem `--new`.
+### Endpoints HTTP
 
-## Opções de geração
+- `GET /health` — retorna `{"status": "ok"}`.
+- `GET /v1/models` — lista o modelo carregado no formato OpenAI.
+- `POST /v1/chat/completions` — compatível com clientes OpenAI (streaming SSE, `tools`, `tool_choice`, `parallel_tool_calls`, `response_format` com `json_object` / `json_schema`, `temperature`, `top_p`, `top_k`, `seed`, `max_tokens` / `max_completion_tokens`, `stream_options.include_usage`).
 
-| Opção | Efeito e padrão |
-|---|---|
-| `--tokens N` | Máximo de tokens novos nesta chamada; padrão 16. Pode terminar antes. |
-| `--threads N` | Número de threads de cálculo. Use 1 ou 4 como pontos de comparação. |
-| `--temp T` | Temperatura. Padrão 0: escolha determinística; valores positivos habilitam sorteio. |
-| `--top-p P` | Limitar os candidatos pela probabilidade acumulada. Use `0 < P <= 1`; padrão 1. |
-| `--top-k K` | Limitar aos K candidatos mais prováveis; padrão 0 desativa esse limite. |
-| `--repeat-penalty P` | Penalizar repetição; padrão 1 desativa. Experimente 1.05 a 1.15. |
-| `--seed N` | Semente do sorteio para uma chamada. Use um inteiro positivo para testes reproduzíveis. |
-| `--eos ID` | Escolher o ID que encerra a geração. Normalmente use o padrão do modelo. |
-| `--scalar` | Usar a execução escalar, útil para diagnóstico. |
-| `--no-hot-cache` | Desativar a aceleração de consulta do contexto, útil para comparar desempenho. |
-| `--sparse T` | Recurso experimental; veja [Modelos](MODELOS.md). Padrão 0. |
+### Exemplos `curl`
 
-Para a configuração gulosa básica, use `--temp 0 --repeat-penalty 1`. Aumentar a
-temperatura ou a penalidade não garante uma história melhor; penalidade forte
-pode deixar o texto estranho. Não há treinamento nem aprendizado dos pesos ao
-salvar um contexto.
-
-## Prompt em arquivo e formatos de saída
-
-`--prompt-file arquivo.txt` substitui `--prompt` no comando `generate`. O arquivo
-deve conter o prefixo em UTF-8. Não use as duas opções juntas. `--tokens 0` permite
-apenas acrescentar o prompt ao contexto, sem produzir continuação.
-
-O modelo treinado usa por padrão texto com controles escapados. Escolha:
-
-| Formato | Uso |
-|---|---|
-| `--format escaped` | Preserva acentos; mostra controles como `\n` e `\t`. |
-| `--format raw` | Texto literal, com quebras de linha; sem terminador extra. |
-| `--format ids` | IDs dos tokens separados por espaço. |
-
-Para salvar uma continuação, acrescente ao comando `--format raw > historia.txt
-2> metricas.log`. Isso salva apenas o trecho gerado nessa chamada; o histórico
-persistente continua no diretório de contexto.
-
-## Memória associativa
+Chat com streaming SSE e contagem de tokens em cache:
 
 ```sh
-engine_run memory-put "$STATE/fatos" 'personagem:Ana' 42
-engine_run memory-get "$STATE/fatos" 'personagem:Ana'
+curl -N http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "meu-modelo",
+    "messages": [
+      {"role": "system", "content": "Responda de forma objetiva."},
+      {"role": "user", "content": "Explique o que é uma árvore B+."}
+    ],
+    "max_tokens": 128,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {"include_usage": true}
+  }'
 ```
 
-Essa memória associa uma chave a um número inteiro sem sinal de 64 bits. Não
-armazena uma resposta textual e não faz o modelo incorporar o fato à história
-automaticamente. Chaves devem ter de 1 a 256 bytes. Inserções são exclusivas:
-uma chave já existente provoca erro, sem sobrescrever seu valor.
-
-## Guardar seus dados
-
-Feche os programas antes do backup. Copie o diretório de contexto inteiro e,
-para memória associativa, todos os arquivos com o prefixo escolhido. Guarde
-também o modelo e o vocabulário correspondentes, ou uma identificação da versão.
-Não edite arquivos internos. Consulte [Solução de problemas](SOLUCAO_DE_PROBLEMAS.md)
-se uma interrupção impedir a reabertura.
-
-
-## Templates de chat (`--chat` e `--system`)
-
-Para modelos instruídos ou conversacionais (como Qwen2, Llama-3, Mistral/ChatML),
-use `--chat` e `--system` em `engine_run`:
+Chamada de ferramenta (Tool Calling restrito por JSON Schema):
 
 ```sh
-./bin/engine_run generate model.sct_model vocab.sct_tokens /var/tmp/chat.cache 1 \
-  --new --chat chatml --system "Você é um assistente técnico conciso." \
-  --prompt "Explique mmap em C em 3 linhas." \
-  --tokens 128 --temp 0.7 --top-p 0.9 --top-k 40 --repeat-penalty 1.1
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "meu-modelo",
+    "messages": [{"role": "user", "content": "Qual o clima em Curitiba?"}],
+    "tools": [{
+      "type": "function",
+      "function": {
+        "name": "obter_clima",
+        "description": "Consulta a previsão do tempo para uma cidade.",
+        "parameters": {
+          "type": "object",
+          "properties": {"cidade": {"type": "string"}},
+          "required": ["cidade"]
+        }
+      }
+    }],
+    "tool_choice": "auto",
+    "temperature": 0
+  }'
 ```
 
-Formatos suportados por `--chat`:
-- `chatml`: `<|im_start|>system ... <|im_end|>`, `<|im_start|>user ... <|im_end|>`, `<|im_start|>assistant`.
-- `llama3`: `<|begin_of_text|><|start_header_id|>...<|end_header_id|>`.
+Saída JSON estruturada (`response_format`):
 
-## Execução esparsa, Out-of-Core e Prefix Caching
+```sh
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "meu-modelo",
+    "messages": [{"role": "user", "content": "Extraia nome e idade: Maria tem 34 anos."}],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "pessoa",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "nome": {"type": "string"},
+            "idade": {"type": "integer"}
+          },
+          "required": ["nome", "idade"]
+        }
+      }
+    },
+    "temperature": 0
+  }'
+```
 
-- `--sparse <limiar>`: ativa a poda dinâmica de clusters FFN (32 neurônios por cluster).
-- `--out-of-core`: habilita `madvise(MADV_WILLNEED)` coalescido em lote sobre clusters ativos por camada, otimizando demand-paging direto do SSD/NVMe (recomendado com bundle `--tree --page-align`).
-- `--no-hot-cache`: desativa a retenção em RAM de clusters quentes quando desejado.
-- **Prefix Caching persistente**: o cache KV (`.sct_cache`) indexa automaticamente blocos de 8 tokens por hash na `libschiptree` (`kind=3`). Prompts e system prompts repetidos reutilizam o KV cache entre chamadas e sessões sem recomputar o prefill.
+---
+
+## 3. Variáveis de ambiente
+
+| Variável | Valores | Efeito |
+|---|---|---|
+| `SCHIPIA_THREADS` | inteiro `>= 1` | Define o número de threads de execução |
+| `SCHIPIA_PAGED_KV` | `0` ou `1` | Ativa o Paged KV Cache automaticamente ao abrir modelos |
+| `SCHIPIA_KV_Q8` | `0` ou `1` | Armazena KV Cache em 8 bits (reduz RAM de contexto longo) |
+| `SCHIPIA_KV_Q4` | `0` ou `1` | Armazena KV Cache em 4 bits (menor uso de RAM de contexto) |
+| `SCHIPIA_MMAP_STREAM` | `0` ou `1` | Ativa dicas de streaming `mmap` para modelos maiores que a RAM |
+| `SCHIPIA_GPU` | `0`, `1`, `cuda`, `vulkan` | Habilita aceleração em GPU quando disponível |
