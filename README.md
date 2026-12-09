@@ -1,11 +1,11 @@
-# SchipIA 0.20.0
+# SchipIA 0.21.0
 
-Distribuição binária da **SchipIA 0.20.0** — motor de inferência nativo em C11 para modelos de linguagem (CPU e GPU opcional), servidor HTTP compatível com a API OpenAI, ferramentas de linha de comando, cabeçalhos C e exemplos compiláveis.
+Distribuição binária da **SchipIA 0.21.0** — motor de inferência nativo em C11 para modelos de linguagem (CPU e GPU opcional), servidor HTTP compatível com a API OpenAI, ferramentas de linha de comando, cabeçalhos C e exemplos compiláveis.
 
-## O que a SchipIA 0.20.0 oferece
+## O que a SchipIA 0.21.0 oferece
 
 - **Inferência local em CPU e GPU opcional**: execução nativa em x86_64 (AVX2 / AVX-512) e ARM64 (NEON), com suporte opcional a CUDA e Vulkan.
-- **Modelos suportados**: família Qwen2 / Qwen2.5 / Qwen3 (densos e Mixture-of-Experts, até 160 camadas e contexto de até 128K tokens), com importação direta de **Safetensors** e **GGUF v3**.
+- **Modelos suportados**: famílias **Qwen2 / Qwen2.5 / Qwen3** (densos e MoE) e **NVIDIA Nemotron-3 / Nemotron-H** (híbridos **Mamba-2 SSM + LatentMoE + Atenção**), até 160 camadas e contexto de até 128K tokens, com importação direta de **Safetensors** e **GGUF v3**.
 - **Formatos de quantização**: `BF16`, `Q8`, `Q4`, `Q4P`, `Q4P-HQ` e **`MXFP4`** (OCP Microscaling, `4,25` bits/peso).
 - **Servidor OpenAI multi-slot (`schipia-qwen-server`)**:
   - Continuous Batching com até 32 slots concorrentes (`--slots N`).
@@ -52,6 +52,6 @@ Detalhes adicionais sobre instalação e configuração do APT estão em [INSTAL
 | [USO.md](USO.md) | Comandos CLI (`schipia-qwen`), servidor OpenAI (`schipia-qwen-server`), variáveis de ambiente e exemplos `curl` |
 | [MODELOS.md](MODELOS.md) | Arquiteturas suportadas, importação GGUF/Safetensors, formatos de quantização e uso de memória |
 | [API.md](API.md) | Referência da API C pública (`qwen.h`, `qwen_tools.h`, `schipia.h`) e compilação de clientes |
-| [DESEMPENHO.md](DESEMPENHO.md) | Métricas de referência da versão `0.20.0` e como reproduzir benchmarks localmente |
-| [CHANGELOG.md](CHANGELOG.md) | Resumo dos recursos da versão `0.20.0` |
+| [DESEMPENHO.md](DESEMPENHO.md) | Métricas de referência da versão `0.21.0` e como reproduzir benchmarks localmente |
+| [CHANGELOG.md](CHANGELOG.md) | Resumo dos recursos da versão `0.21.0` |
 | [LICENCIAMENTO.md](LICENCIAMENTO.md) | Termos de uso e licença ([LICENSE](LICENSE)) |

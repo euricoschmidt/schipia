@@ -1,17 +1,19 @@
-# Notas da Versão — SchipIA 0.20.0
+# Notas da Versão — SchipIA 0.21.0
 
-## 0.20.0 (2026-12-02)
+## 0.21.0 (2026-12-09)
 
-### Inferência e Arquitetura
-- **Motor C11 completo** para modelos densos e MoE (Qwen2 / Qwen2.5 / Qwen3, até 160 camadas, contexto até 128K tokens) com importação de **Safetensors** e **GGUF v3**.
+### Arquiteturas Híbridas e Inferência
+- **Arquitetura Híbrida Mamba-2 (SSM) + LatentMoE + Atenção (família NVIDIA Nemotron-3 / Nemotron-H)**:
+  - Kernel nativo **Mamba-2** em C11 (convolução causal 1D depthwise + SiLU, recorrência diagonal SSM paralelizada por head, gate SiLU + RMSNorm por grupo) com estado recorrente de tamanho constante por slot (`qw_fork_slot`, `qw_reset`) e suporte a todos os formatos quantizados (`Q4P`, `Q4`, `MXFP4`, `Q8`, `BF16`).
+  - **Camadas heterogêneas** autodetectadas por camada (`Transformer`, `Mamba-2`, `Atenção pura`, `MoE/MLP puro`) em `qw_forward`, `qw_prefill` e `qw_batch_forward`, mantendo 100% de retrocompatibilidade binária.
+  - **LatentMoE**: suporte às projeções latentes (`fc1_latent_proj` / `fc2_latent_proj`) com roteador Sigmoid + bias, ativação $\text{ReLU}^2$ não-gated, `expert_norm` opcional e `shared_expert`.
+  - Importação **GGUF v3** nativa para `nemotron_h`, `nemotron_h_moe` e `nemotron3`, além de `qwen2`, `qwen3`, `qwen2moe` e `qwen3moe` (até 160 camadas, contexto até 128K tokens).
 - **Formatos de quantização**: `BF16`, `Q8`, `Q4`, `Q4P`, `Q4P-HQ` e **`MXFP4`** (OCP Microscaling E2M1 + E8M0, `4,25` bits/peso com quantização seletiva para MoE).
-- **Atenção Híbrida SWA + NoPE** (`qw_set_swa`, `--swa WINDOW[:PATTERN]`): suporte a Sliding Window Attention e camadas globais NoPE em `qw_forward`, `qw_prefill` e `qw_batch_forward`.
-- **Primitivas MoE modernas**: roteador Softmax ou **Sigmoid + bias**, ativação SwiGLU ou **$\text{ReLU}^2$ não-gated**, normalização opcional por expert (`expert_norm`), `shared_expert` e camadas iniciais densas (`first_k_dense`).
-- **Multi-LoRA em tempo de execução** e **Gramática JSON nativa (RFC 8259)**.
+- **Atenção Híbrida SWA + NoPE** (`qw_set_swa`, `--swa WINDOW[:PATTERN]`), **Multi-LoRA em tempo de execução** e **Gramática JSON nativa (RFC 8259)**.
 
 ### Escala, Cache e Aceleração
 - **Paged KV Cache com Prefix Sharing físico, CoW, Pinning e persistência via `libschiptree`**: páginas FP16 de 16 tokens alocadas sob demanda, compartilhamento zero-copy entre slots, proteção anti-LRU (`qw_paged_kv_pin_prefix`) e persistência incremental em árvore `Tschiptree` com demand-load $O(\log N)$ pós-restart (`--kv-cache-dir DIR`).
-- **Speculative Decoding exato**: suporte a modelo draft (`qw_spec_create`, `--draft MODEL`) e **prompt-lookup / n-gram** sem modelo extra (`qw_spec_create_ngram`, `schipia-qwen spec-ngram`, `--spec-ngram K`), com saída idêntica byte-a-byte em greedy e rejeição exata em amostragem.
+- **Speculative Decoding exato**: modelo draft (`qw_spec_create`, `--draft MODEL`) e **prompt-lookup / n-gram** sem modelo extra (`qw_spec_create_ngram`, `schipia-qwen spec-ngram`, `--spec-ngram K`), com saída idêntica byte-a-byte em greedy e rejeição exata em amostragem.
 
 ### Servidor OpenAI e Ferramentas
 - **Servidor HTTP/SSE multi-slot (`schipia-qwen-server --slots N`)**: Continuous Batching com até 32 slots simultâneos, streaming SSE, Tool Calling restrito por JSON Schema, `response_format` estruturado e **Reasoning Parser** (`--reasoning-parser auto|qwen3|ergo|none`) expondo `reasoning_content` separado de `content`.

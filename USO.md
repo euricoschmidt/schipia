@@ -1,4 +1,4 @@
-# Guia de Uso — SchipIA 0.20.0
+# Guia de Uso — SchipIA 0.21.0
 
 ## 1. CLI `schipia-qwen`
 

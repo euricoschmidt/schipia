@@ -1,11 +1,12 @@
-# Modelos e Formatos — SchipIA 0.20.0
+# Modelos e Formatos — SchipIA 0.21.0
 
 ## Arquiteturas suportadas
 
 - **Família Qwen2 / Qwen2.5 / Qwen3** (modelos densos e **Mixture-of-Experts**).
+- **Família NVIDIA Nemotron-3 / Nemotron-H** (arquitetura híbrida de camadas heterogêneas: **Mamba-2 SSM** com estado recorrente constante + **LatentMoE** + **Atenção GQA**).
 - Até **160 camadas** e contexto de até **128K tokens** (`131.072`).
-- Suporte a **GQA** (Grouped-Query Attention), **QK-Norm**, **RoPE**, **atenção híbrida SWA + NoPE** (Sliding Window Attention + camadas globais sem RoPE).
-- **MoE**: roteamento **Softmax** ou **Sigmoid + bias**, ativação **SwiGLU** ou **$\text{ReLU}^2$ não-gated**, normalização opcional por expert (`expert_norm`), `shared_expert` e camadas iniciais densas (`first_k_dense`).
+- Suporte a **GQA** (Grouped-Query Attention), **QK-Norm**, **RoPE**, **atenção híbrida SWA + NoPE** (Sliding Window Attention + camadas globais sem RoPE) e **Mamba-2 (SSM + conv1d causal)**.
+- **MoE e LatentMoE**: roteamento **Softmax** ou **Sigmoid + bias**, projeções latentes (`fc1_latent_proj` / `fc2_latent_proj`), ativação **SwiGLU** ou **$\text{ReLU}^2$ não-gated**, normalização opcional por expert (`expert_norm`), `shared_expert` e camadas iniciais densas (`first_k_dense`).
 - **Importação direta**: diretórios **Safetensors** (Hugging Face) e arquivos **GGUF v3**.
 
 ---
