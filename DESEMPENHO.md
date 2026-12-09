@@ -11,6 +11,7 @@ Medições de referência realizadas em **CPU x86_64 AVX2 (8 núcleos físicos, 
 | Qwen3 4B | `Q4P` | 43,3 | 12–14 |
 | Qwen3 4B | `BF16` | 43,2 | — |
 | Qwen2.5-Coder 7B | `Q4P` | 25,7 | 7,7 |
+| **NVIDIA Nemotron-3-Nano 4B** *(híbrido Mamba-2 + $\text{ReLU}^2$ + GQA)* | `Q4P` | 22,7 *(4t)* / 24,7 *(6t)* | **17,9** *(4t)* / **19,4** *(6t)* (`2,04 GB` RSS) |
 
 ## 2. Servidor multi-slot, Paged KV e Persistência (`libschiptree`)
 
