@@ -66,17 +66,17 @@ Priority: optional
 Description: Headers e bibliotecas estaticas de libschiptree
 
 Package: schipia
-Version: 0.21.0
+Version: 0.21.1
 Architecture: amd64
 Maintainer: Eurico Schmidt <euricosalvesschmidt@gmail.com>
 Depends: libc6 (>= 2.38), libgomp1, adduser, curl, libschiptree (>= 1.0.0+schip3), libschipbase (>= 0.5.15+schip3)
 Conflicts: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
 Replaces: schipia-phase1, schipia-phase2, schipia-phase3, schipia-phase4, schipia-phase5
-Filename: ./schipia_0.21.0_amd64.deb
-Size: 514721554
-MD5sum: 302f8c48576f2a8f0eea6b06aa1f3d0c
-SHA1: 8b1a8a0cdd5922052d0b2714a0dfcfffdb54c86a
-SHA256: b7a8c623d0a77d5f0ffc40252b041f748369dff947cdbc8f829176973f5c4c43
+Filename: ./schipia_0.21.1_amd64.deb
+Size: 514725542
+MD5sum: a5898639ac7f81f7bfc9bdaeb299ae8e
+SHA1: 69703e5c8879e424c02090cb3fda75dd15013a29
+SHA256: ee604e0d6a64522ed55ebb561ad0f705c1d66d24287f026b38c84f9b42844bb9
 Section: science
 Priority: optional
 Description: SchipIA central helpdesk with grounded Portuguese answers

@@ -1,4 +1,4 @@
-# Referência da API C — SchipIA 0.21.0
+# Referência da API C — SchipIA 0.21.1
 
 Os cabeçalhos públicos ficam em `include/` neste kit (ou em `/usr/include/schip` quando instalado via `schipia-dev`).
 

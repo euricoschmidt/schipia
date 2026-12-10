@@ -1,4 +1,10 @@
-# Notas da Versão — SchipIA 0.21.0
+# Notas da Versão — SchipIA 0.21.1
+
+## 0.21.1 (2026-12-09)
+- **Validação em checkpoint real `NVIDIA-Nemotron-3-Nano-4B` (GGUF v3 → `Q4P`)**:
+  - Importador GGUF estendido para `Q4_1` e `Q5_K`, metadados em array por camada (`feed_forward_length`, `head_count_kv`), achatamento 2D de `ssm_a`/`ssm_d`/`ssm_norm.weight` e flag `a_is_direct` para `ssm_a` negativo direto.
+  - Motor atualizado com **Partial RoPE** (`rope_dim < head_dim`) e camadas MLP densas **$\text{ReLU}^2$ não-gated** (sem `gate_proj`).
+  - Importador de vocabulário (`schipia-qwen vocab`) compatível com `tokenizer.json` com `normalizer: null` e qualquer pattern BPE moderno (Nemotron-3, Llama-3, Qwen).
 
 ## 0.21.0 (2026-12-09)
 

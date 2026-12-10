@@ -1,4 +1,4 @@
-# Modelos e Formatos — SchipIA 0.21.0
+# Modelos e Formatos — SchipIA 0.21.1
 
 ## Arquiteturas suportadas
 

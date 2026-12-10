@@ -1,4 +1,4 @@
-# Exemplos em C — SchipIA 0.21.0
+# Exemplos em C — SchipIA 0.20.0
 
 Estes programas em C demonstram todos os recursos da biblioteca `libschipia.so` e compilam diretamente contra o SDK entregue neste repositório (sem precisar dos fontes internos do motor):
 

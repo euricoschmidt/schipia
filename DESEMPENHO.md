@@ -1,4 +1,4 @@
-# Desempenho — SchipIA 0.21.0
+# Desempenho — SchipIA 0.21.1
 
 Medições de referência realizadas em **CPU x86_64 AVX2 (8 núcleos físicos, 4 threads)** com CPU ociosa, usando modelos quantizados nativos da SchipIA. Os valores variam conforme largura de banda de memória, geração de CPU e número de threads.
 
