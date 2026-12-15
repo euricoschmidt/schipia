@@ -1,5 +1,7 @@
 # Ultra 550B IQ3_M após a otimização do prefill
 
+> **Série histórica.** Para os resultados atuais, consulte a [rodada de dezembro de 2026](2026-12/README.md).
+
 **A meta de 1 token/s não foi alcançada.** O ganho mais consistente aconteceu antes da primeira resposta. A geração continuou limitada pelo volume de pesos necessário a cada novo token. [CSV das 18 execuções finais](ultra-io.csv).
 
 ## Comparação dos motores

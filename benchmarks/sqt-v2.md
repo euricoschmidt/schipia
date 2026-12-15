@@ -1,5 +1,7 @@
 # SQT v2 para o Nemotron 3 Ultra 550B
 
+> **Série histórica.** Para os resultados atuais, consulte a [rodada de dezembro de 2026](2026-12/README.md).
+
 O perfil Ultra usa dois arquivos em `models/ultra/sqt-v2/`. O arquivo `weights.sqt` contém o cabeçalho, os descritores e todos os pesos. O índice `tensors.sct` da libschiptree associa os nomes aos descritores na abertura. Depois disso, a inferência calcula os deslocamentos diretamente. O vocabulário continua em `models/nemotron/vocab.qw`. O leitor não precisa dos GGUF para executar o pacote.
 
 A opção `--pack` converte as 96 projeções Q8_0 do Mamba-2 em Q4P. Isso introduz perda de precisão. Os demais tipos, incluindo IQ3_S dos especialistas, são preservados. A alternativa `--pack-lossless` mantém também as projeções originais e requer mais espaço. Essa opção não foi aferida com o Ultra completo. O perfil é específico para a topologia de 927 tensores do Ultra e usa a ABI little-endian de 64 bits do projeto. A leitura dos outros formatos nativos segue disponível.

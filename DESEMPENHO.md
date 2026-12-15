@@ -1,6 +1,8 @@
-# Desempenho — SchipIA 0.21.1
+# Desempenho do SchipIA
 
-Para consultar os ensaios da versão em desenvolvimento, veja o [índice de benchmarks com CSV](benchmarks/README.md), a [conversão do Ultra para SQT v2](benchmarks/sqt-v2.md), a [comparação em GGUF](benchmarks/ultra-io.md) e os [testes de contexto longo](benchmarks/prefill-4k-16k.md). As tabelas abaixo continuam sendo as referências do kit 0.21.1.
+Consulte a [comparação atual e a metodologia](benchmarks/2026-12/README.md) e o [índice de dados em CSV](benchmarks/README.md). A série inclui Qwen 1,5B e 7B, Nano 4B e Ultra 550B. As referências a seguir documentam a versão distribuída no kit.
+
+## Histórico do kit 0.21.1
 
 Medições de referência realizadas em **CPU x86_64 AVX2 (8 núcleos físicos, 4 threads)** com CPU ociosa, usando modelos quantizados nativos da SchipIA. Os valores variam conforme largura de banda de memória, geração de CPU e número de threads.
 

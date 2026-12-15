@@ -4,9 +4,9 @@ Distribuição binária da **SchipIA 0.21.1** — motor de inferência nativo em
 
 ## Benchmarks experimentais em CPU
 
-No Ryzen 5 4600H com 30 GiB de RAM, o SchipIA executou o **Nemotron 3 Ultra 550B** a partir do SSD. Com o SQT v2, a geração passou de 11,08 para **9,43 segundos por token** e os pesos com índice ocuparam 255,61 GB. A mediana dos picos de RSS foi de 516,7 MiB. O primeiro token levou 28,72 s.
+O [relatório de dezembro de 2026](benchmarks/2026-12/README.md) compara **SchipIA, llama.cpp e Ollama** em CPU, com os CSV de cada execução. Os perfis automáticos do Qwen 1,5B e do Nano 4B acertaram a sequência nas 18 rodadas de contexto longo, de 4K a 16K.
 
-Consulte os [relatórios e dados em CSV](benchmarks/README.md) para comparar o SchipIA com llama.cpp e Ollama em GGUF e conferir os testes de 4k a 16k com modelos menores. Os resultados experimentais são de uma versão em desenvolvimento. O kit 0.21.1 permanece inalterado nesta atualização de documentação.
+No **Nemotron 3 Ultra 550B**, o SQT v2 com Nano gerou 0,235 token/s na tarefa aritmética, com 2.649 MiB de RSS. O SQT v2 sozinho gerou 0,093 token/s com 516,8 MiB. O modelo auxiliar é opcional e o ganho depende da tarefa. São resultados da versão em desenvolvimento. Esta atualização mantém os binários do kit 0.21.1.
 
 ## O que a SchipIA 0.21.1 oferece
 

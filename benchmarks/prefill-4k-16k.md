@@ -1,5 +1,7 @@
 # Prefill em CPU com entradas de 4k, 8k e 16k
 
+> **Série histórica.** Para os resultados atuais, consulte a [rodada de dezembro de 2026](2026-12/README.md).
+
 O SchipIA teve a menor mediana de tempo e de energia até o primeiro trecho e o menor pico de RSS entre os três motores em todos os seis cenários. **As respostas não tiveram qualidade equivalente.** No Nemotron de 16k, o primeiro trecho do SchipIA foi “Contexto” em todas as rodadas. A medição indica quanto o motor levou para começar a gerar, sem garantir que a saída seja útil.
 
 ## Medições

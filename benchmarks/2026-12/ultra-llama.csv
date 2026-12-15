@@ -1,0 +1,4 @@
+trial,first_s,last_s,total_s,peak_mib,disk_gb,cpu_s,first_j,total_j,output,decode_s_per_token,direct_gb_per_token,proposed,accepted,expert_hits,expert_seen,expert_bytes,profile
+1,332.4902,486.5744,487.6931,18235.9,605.37,526.8,5524.9,8827.3,3 + 4 = 7,25.68071,,,,,,,llama.cpp
+2,335.9051,491.4351,492.6223,18326.8,604.45,547.0,5603.5,8920.7,3 + 4 = 7,25.92165,,,,,,,llama.cpp
+3,335.2055,491.7535,492.9775,18442.8,604.458,549.75,5580.8,8908.4,3 + 4 = 7,26.09134,,,,,,,llama.cpp

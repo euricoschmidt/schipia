@@ -1,0 +1,3 @@
+trial,first_s,last_s,total_s,peak_mib,disk_gb,cpu_s,first_j,total_j,output,decode_s_per_token,direct_gb_per_token,proposed,accepted,expert_hits,expert_seen,expert_bytes,profile
+4,41.7947,120.578,120.7005,527.0,278.345,239.17,1004.4,2124.1,Imagine que a planta é uma **,13.13055,28.893,,,,,,sqt
+4,43.214,79.1486,79.3478,2663.8,218.002,215.47,1021.0,1840.0,Imagine que a planta é uma **,5.98911,18.8355,6,3,,,,draft
