@@ -2,6 +2,12 @@
 
 Distribuição binária da **SchipIA 0.21.1** — motor de inferência nativo em C11 para modelos de linguagem (CPU e GPU opcional), servidor HTTP compatível com a API OpenAI, ferramentas de linha de comando, cabeçalhos C e exemplos compiláveis.
 
+## Benchmarks experimentais em CPU
+
+No Ryzen 5 4600H com 30 GiB de RAM, o SchipIA executou o **Nemotron 3 Ultra 550B** a partir do SSD. Com o SQT v2, a geração passou de 11,08 para **9,43 segundos por token** e os pesos com índice ocuparam 255,61 GB. A mediana dos picos de RSS foi de 516,7 MiB. O primeiro token levou 28,72 s.
+
+Consulte os [relatórios e dados em CSV](benchmarks/README.md) para comparar o SchipIA com llama.cpp e Ollama em GGUF e conferir os testes de 4k a 16k com modelos menores. Os resultados experimentais são de uma versão em desenvolvimento. O kit 0.21.1 permanece inalterado nesta atualização de documentação.
+
 ## O que a SchipIA 0.21.1 oferece
 
 - **Inferência local em CPU e GPU opcional**: execução nativa em x86_64 (AVX2 / AVX-512) e ARM64 (NEON), com suporte opcional a CUDA e Vulkan.

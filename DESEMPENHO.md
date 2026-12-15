@@ -1,5 +1,7 @@
 # Desempenho — SchipIA 0.21.1
 
+Para consultar os ensaios da versão em desenvolvimento, veja o [índice de benchmarks com CSV](benchmarks/README.md), a [conversão do Ultra para SQT v2](benchmarks/sqt-v2.md), a [comparação em GGUF](benchmarks/ultra-io.md) e os [testes de contexto longo](benchmarks/prefill-4k-16k.md). As tabelas abaixo continuam sendo as referências do kit 0.21.1.
+
 Medições de referência realizadas em **CPU x86_64 AVX2 (8 núcleos físicos, 4 threads)** com CPU ociosa, usando modelos quantizados nativos da SchipIA. Os valores variam conforme largura de banda de memória, geração de CPU e número de threads.
 
 ## 1. Throughput em CPU (4 threads, prompt de 512 tokens)
