@@ -1,6 +1,8 @@
 # Desempenho do SchipIA
 
-O [Ultra 550B em três textos livres](benchmarks/ultra-texto-2026-12/README.md) registrou **0,149 token/s** com Nano e 150,5 J/token de CPU. As três saídas coincidiram com o SQT v2 sem Nano. A configuração final teve uma rodada por tarefa. A meta de 1 token/s continua aberta.
+O [teste de lotes do Ultra 550B](benchmarks/ultra-lotes-2026-12/README.md) mediu **0,1353 token/s** no padrão novo e 0,1306 na versão anterior reavaliada. A leitura caiu para 18,08 GB/token e a energia do pacote da CPU para 149,3 J/token. A meta de 1 token/s continua aberta.
+
+Na série anterior, o [Ultra 550B em três textos livres](benchmarks/ultra-texto-2026-12/README.md) registrou **0,149 token/s** com Nano e 150,5 J/token de CPU. As três saídas coincidiram com o SQT v2 sem Nano. A configuração final teve uma rodada por tarefa.
 
 **Ultra 550B** · [Geração de 64 e 128 tokens com Nano adaptativo, memória, energia e conferência das respostas](benchmarks/ultra-2026-12/README.md).
 

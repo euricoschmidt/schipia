@@ -6,7 +6,9 @@ Distribuição binária da **SchipIA 0.21.1** — motor de inferência nativo em
 
 O [relatório de dezembro de 2026](benchmarks/2026-12/README.md) compara **SchipIA, llama.cpp e Ollama** em CPU, com os CSV de cada execução. Os perfis automáticos do Qwen 1,5B e do Nano 4B acertaram a sequência nas 18 rodadas de contexto longo, de 4K a 16K.
 
-O [Ultra 550B em três textos livres](benchmarks/ultra-texto-2026-12/README.md) registrou **0,149 token/s** com Nano e 150,5 J/token de CPU. As três saídas coincidiram com o SQT v2 sem Nano. A configuração final teve uma rodada por tarefa. A meta de 1 token/s continua aberta.
+O [teste de lotes do Ultra 550B](benchmarks/ultra-lotes-2026-12/README.md) mediu **0,1353 token/s** no padrão novo e 0,1306 na versão anterior reavaliada. A leitura caiu para 18,08 GB/token e a energia do pacote da CPU para 149,3 J/token. A meta de 1 token/s continua aberta.
+
+Na série anterior, o [Ultra 550B em três textos livres](benchmarks/ultra-texto-2026-12/README.md) registrou **0,149 token/s** com Nano e 150,5 J/token de CPU. As três saídas coincidiram com o SQT v2 sem Nano. A configuração final teve uma rodada por tarefa.
 
 O [teste anterior do Ultra com 64 e 128 tokens](benchmarks/ultra-2026-12/README.md) mediu **0,144 token/s em texto livre e 0,511 na contagem** com SQT v2 + Nano adaptativo. O consumo mediano do pacote da CPU foi de 170,1 e 55,9 J/token, respectivamente. A geração variou com a aceitação das propostas. A versão pública do kit 0.21.1 segue inalterada.
 
