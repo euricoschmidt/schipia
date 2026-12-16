@@ -6,7 +6,7 @@ Distribuição binária da **SchipIA 0.21.1** — motor de inferência nativo em
 
 O [relatório de dezembro de 2026](benchmarks/2026-12/README.md) compara **SchipIA, llama.cpp e Ollama** em CPU, com os CSV de cada execução. Os perfis automáticos do Qwen 1,5B e do Nano 4B acertaram a sequência nas 18 rodadas de contexto longo, de 4K a 16K.
 
-No **Nemotron 3 Ultra 550B**, o SQT v2 com Nano gerou 0,235 token/s na tarefa aritmética, com 2.649 MiB de RSS. O SQT v2 sozinho gerou 0,093 token/s com 516,8 MiB. O modelo auxiliar é opcional e o ganho depende da tarefa. São resultados da versão em desenvolvimento. Esta atualização mantém os binários do kit 0.21.1.
+O [novo teste do Ultra com 64 e 128 tokens](benchmarks/ultra-2026-12/README.md) mediu **0,144 token/s em texto livre e 0,511 na contagem** com SQT v2 + Nano adaptativo. O consumo mediano do pacote da CPU foi de 170,1 e 55,9 J/token, respectivamente. A geração variou com a aceitação das propostas. A versão pública do kit 0.21.1 segue inalterada.
 
 ## O que a SchipIA 0.21.1 oferece
 

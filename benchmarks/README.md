@@ -2,7 +2,7 @@
 
 **[Resultados atuais • dezembro de 2026](2026-12/README.md)**
 
-No Ryzen 5 4600H, os perfis automáticos do Qwen 1,5B e do Nano 4B completaram as 18 verificações de contagem em 4K, 8K e 16K. No Ultra 550B, o Nano como auxiliar reduziu a geração de 10,77 para 4,25 s/token em aritmética curta, com aumento do RSS de 517 para 2.649 MiB. O resultado varia com a aceitação das propostas.
+O [Ultra com 64 e 128 tokens](ultra-2026-12/README.md) chegou a 0,144 token/s no texto livre e 0,511 na contagem. [30 medições](ultra-2026-12/runs.csv) e [saídas com hashes](ultra-2026-12/answers.csv). A tabela abaixo preserva a série anterior de sete tokens e os ensaios dos modelos menores.
 
 | Ensaio | CSV |
 |---|---|

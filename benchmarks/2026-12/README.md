@@ -75,6 +75,8 @@ O KV Q4 teve o menor RSS e o maior custo de processamento. Com o KV Q8 a sequên
 
 ## Nemotron 3 Ultra 550B
 
+> Este teste de sete tokens foi sucedido pela [comparação de 64 e 128 tokens](../ultra-2026-12/README.md).
+
 [12 execuções do SchipIA](ultra.csv) e [3 do llama.cpp](ultra-llama.csv) em CPU. Pergunta `3+4=?`, 15 tokens de entrada, 7 de saída, 6 intervalos. Todas produziram `3 + 4 = 7`. A geração em lote pode entregar vários tokens juntos. A taxa efetiva é o inverso da mediana do tempo por token. Cada pedido abriu o modelo. A janela de 4.096 posições é a capacidade configurada.
 
 | Perfil | Início (s) | s/token | tok/s | Total (s) | RSS (MiB) | CPU (J) | GB diretos/token |

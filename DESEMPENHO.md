@@ -1,5 +1,7 @@
 # Desempenho do SchipIA
 
+**Ultra 550B** · [Geração de 64 e 128 tokens com Nano adaptativo, memória, energia e conferência das respostas](benchmarks/ultra-2026-12/README.md).
+
 Consulte a [comparação atual e a metodologia](benchmarks/2026-12/README.md) e o [índice de dados em CSV](benchmarks/README.md). A série inclui Qwen 1,5B e 7B, Nano 4B e Ultra 550B. As referências a seguir documentam a versão distribuída no kit.
 
 ## Histórico do kit 0.21.1
